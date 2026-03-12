@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indusecc SGC — Panel Administrador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* RESET & ROOT */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#7B1E22;--red-b:#9B2429;--red-m:#5C1518;--red-d:#3D0E11;--red-k:#1E0608;
+  --gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#8B6914;
+  --white:#fff;--surface:#F7F5F2;--surface2:#EFECE8;
+  --ash:#9E9590;--ash-l:#C5BFB9;--ink:#0D0D0D;--ink6:rgba(13,13,13,.6);
+  --border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.12);
+  --ok:#1B6B3A;--ok-bg:#E8F5EE;--warn:#B45309;--warn-bg:#FEF3C7;
+  --err:#9B1C1C;--err-bg:#FEE2E2;--blue:#1D4ED8;--blue-bg:#EFF6FF;
+  --sw:260px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink)}
+button{cursor:pointer;font-family:inherit}
+a{text-decoration:none;color:inherit}
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sw);background:var(--red-k);display:flex;flex-direction:column;z-index:200;transition:transform .3s ease}
+.sidebar::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(123,30,34,.3) 0%,transparent 50%)}
+.sidebar::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(201,168,76,.3) 30%,rgba(201,168,76,.3) 70%,transparent)}
+.sb-brand{position:relative;z-index:1;padding:1.4rem 1.4rem 1.2rem;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(201,168,76,.12)}
+.sb-mark{width:36px;height:36px;background:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.sb-mark::after{content:'';position:absolute;inset:-2px;border:1px solid rgba(201,168,76,.4)}
+.sb-name{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:var(--white);letter-spacing:-.01em;line-height:1}
+.sb-name em{color:var(--gold-l);font-style:italic;font-weight:400}
+.sb-section{position:relative;z-index:1;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.25);padding:1.2rem 1.4rem .5rem}
+.sb-nav{position:relative;z-index:1;flex:1;padding:.4rem .7rem;overflow-y:auto}
+.sb-nav::-webkit-scrollbar{width:3px}
+.sb-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+.nav-i{display:flex;align-items:center;gap:10px;padding:9px 12px;color:rgba(255,255,255,.5);border-radius:6px;margin-bottom:2px;font-size:.86rem;font-weight:500;transition:all .2s;cursor:pointer;border:none;border-left:2px solid transparent;background:none;width:100%;text-align:left}
+.nav-i svg{width:17px;height:17px;flex-shrink:0}
+.nav-i:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.05)}
+.nav-i.active{color:var(--white);background:rgba(123,30,34,.7);border-left-color:var(--gold)}
+.nav-i .nbadge{margin-left:auto;background:var(--red);color:var(--gold-l);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;min-width:20px;text-align:center}
+.nav-i.active .nbadge{background:var(--gold);color:var(--red-d)}
+.sb-footer{position:relative;z-index:1;padding:.8rem .7rem;border-top:1px solid rgba(255,255,255,.07)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;cursor:pointer;transition:background .2s}
+.sb-user:hover{background:rgba(255,255,255,.06)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--red-d);flex-shrink:0}
+.sb-uname{font-size:.8rem;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:.68rem;color:rgba(255,255,255,.4)}
+/* LAYOUT */
+.layout{margin-left:var(--sw);min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:62px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.8rem;gap:1rem;position:sticky;top:0;z-index:100}
+.topbar-hbg{display:none;background:none;border:none;color:var(--ink);padding:6px;border-radius:6px;cursor:pointer}
+.topbar-hbg svg{width:21px;height:21px}
+.topbar-bc{display:flex;align-items:center;gap:7px;font-size:.8rem;min-width:0}
+.topbar-bc span{color:var(--ash);white-space:nowrap}
+.topbar-bc strong{color:var(--ink);font-weight:600}
+.topbar-bc svg{color:var(--ash-l);flex-shrink:0}
+.topbar-r{margin-left:auto;display:flex;align-items:center;gap:.6rem;flex-shrink:0}
+.tsearch{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);padding:7px 11px;border-radius:6px;width:210px;transition:all .2s}
+.tsearch:focus-within{background:var(--white);border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.12)}
+.tsearch svg{width:14px;height:14px;color:var(--ash);flex-shrink:0}
+.tsearch input{border:none;background:none;outline:none;font-family:'DM Sans',sans-serif;font-size:.8rem;color:var(--ink);width:100%}
+.tsearch input::placeholder{color:var(--ash-l)}
+.tbtn{width:34px;height:34px;border-radius:6px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink6);transition:all .2s;position:relative;cursor:pointer}
+.tbtn:hover{background:var(--white);color:var(--red);border-color:rgba(123,30,34,.2)}
+.tbtn svg{width:16px;height:16px}
+.tbtn .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid var(--white)}
+/* PAGES */
+.page{display:none;padding:1.8rem 2rem 3rem;flex:1;max-width:1300px;width:100%}
+.page.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* PAGE HEADER */
+.ph{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.8rem;flex-wrap:wrap;gap:1rem}
+.ph-title{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:900;color:var(--ink);line-height:1;letter-spacing:-.02em}
+.ph-title em{font-style:italic;font-weight:400;color:var(--red)}
+.ph-sub{font-size:.8rem;color:var(--ash);margin-top:.35rem}
+.ph-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+.btn-red{background:var(--red);color:var(--gold-l)}
+.btn-red:hover{background:var(--red-b);box-shadow:0 4px 14px rgba(123,30,34,.35);transform:translateY(-1px)}
+.btn-out{background:var(--white);color:var(--ink);border:1px solid var(--border)}
+.btn-out:hover{border-color:var(--gold);color:var(--red)}
+.btn-ghost{background:none;color:var(--ink6);border:1px solid var(--border);padding:7px 12px}
+.btn-ghost:hover{background:var(--surface);color:var(--ink)}
+.btn-gold{background:var(--gold);color:var(--red-d)}
+.btn-gold:hover{background:var(--gold-l);box-shadow:0 4px 14px rgba(201,168,76,.3)}
+.btn-sm{padding:5px 10px;font-size:.75rem}
+.btn-ok{background:var(--ok-bg);color:var(--ok);border:1px solid rgba(27,107,58,.2)}
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.card-hd{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.5rem}
+.card-hd-l{display:flex;align-items:center;gap:9px}
+.card-ico{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-ico svg{width:15px;height:15px}
+.ico-gold{background:rgba(201,168,76,.1);color:var(--gold-d)}
+.ico-red{background:rgba(123,30,34,.08);color:var(--red)}
+.ico-ink{background:var(--surface);color:var(--ink6)}
+.ico-ok{background:var(--ok-bg);color:var(--ok)}
+.ico-warn{background:var(--warn-bg);color:var(--warn)}
+.ico-blue{background:var(--blue-bg);color:var(--blue)}
+.card-title{font-size:.875rem;font-weight:700;color:var(--ink)}
+.card-sub{font-size:.7rem;color:var(--ash);margin-top:1px}
+.card-link{font-size:.73rem;color:var(--red);font-weight:600;cursor:pointer}
+.card-link:hover{text-decoration:underline}
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.4rem}
+.sg-3{grid-template-columns:repeat(3,1fr)}
+.sc{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.2rem 1.3rem;position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.sc:hover{box-shadow:0 6px 20px rgba(0,0,0,.06);transform:translateY(-2px)}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc-gold::before{background:linear-gradient(to right,var(--gold-d),var(--gold-l))}
+.sc-red::before{background:linear-gradient(to right,var(--red-m),var(--red-b))}
+.sc-warn::before{background:linear-gradient(to right,#D97706,#F59E0B)}
+.sc-ok::before{background:linear-gradient(to right,#166534,#16A34A)}
+.sc-blue::before{background:linear-gradient(to right,#1D4ED8,#3B82F6)}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.9rem}
+.sc-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sc-icon svg{width:19px;height:19px}
+.sc-gold .sc-icon{background:rgba(201,168,76,.1);color:var(--gold-d)}
+.sc-red .sc-icon{background:rgba(123,30,34,.08);color:var(--red)}
+.sc-warn .sc-icon{background:var(--warn-bg);color:var(--warn)}
+.sc-ok .sc-icon{background:var(--ok-bg);color:var(--ok)}
+.sc-blue .sc-icon{background:var(--blue-bg);color:var(--blue)}
+.trend{font-size:.68rem;font-weight:700;padding:3px 7px;border-radius:4px;white-space:nowrap}
+.trend-up{background:var(--ok-bg);color:var(--ok)}
+.trend-dn{background:var(--err-bg);color:var(--err)}
+.trend-n{background:var(--surface2);color:var(--ash)}
+.sc-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--ink);line-height:1;margin-bottom:.25rem}
+.sc-lbl{font-size:.74rem;color:var(--ash);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.sc-bar{margin-top:.9rem;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.sc-bar-f{height:100%;border-radius:2px;transition:width .8s ease}
+.sc-gold .sc-bar-f{background:var(--gold)}
+.sc-red .sc-bar-f{background:var(--red)}
+.sc-warn .sc-bar-f{background:#F59E0B}
+.sc-ok .sc-bar-f{background:#16A34A}
+.sc-blue .sc-bar-f{background:#3B82F6}
+/* TABLE */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl{width:100%;border-collapse:collapse;min-width:500px}
+.tbl th{padding:9px 13px;font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ash);border-bottom:1px solid var(--border);text-align:left;background:var(--surface);white-space:nowrap}
+.tbl td{padding:12px 13px;font-size:.845rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr{transition:background .15s}
+.tbl tbody tr:hover td{background:rgba(247,245,242,.8)}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-ok::before{background:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}.b-warn::before{background:var(--warn)}
+.b-err{background:var(--err-bg);color:var(--err)}.b-err::before{background:var(--err)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}.b-blue::before{background:var(--blue)}
+.b-gray{background:var(--surface2);color:var(--ash)}.b-gray::before{background:var(--ash)}
+/* ICON BUTTONS */
+.ibtn{width:28px;height:28px;border-radius:5px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ash);transition:all .2s}
+.ibtn:hover{background:var(--white);color:var(--red);border-color:rgba(123,30,34,.2)}
+.ibtn svg{width:13px;height:13px}
+.ibtn-red{color:var(--red);border-color:rgba(123,30,34,.2)}
+.dn{display:flex;align-items:center;gap:9px}
+.dn-ico{width:30px;height:30px;border-radius:6px;flex-shrink:0;background:rgba(201,168,76,.1);display:flex;align-items:center;justify-content:center;color:var(--gold-d)}
+.dn-ico svg{width:14px;height:14px}
+.dn-title{font-weight:600;font-size:.845rem;color:var(--ink)}
+.dn-code{font-size:.7rem;color:var(--ash);margin-top:1px}
+/* FILTERS */
+.filters{display:flex;align-items:center;gap:.35rem;padding:.8rem 1rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.filters-r{margin-left:auto;display:flex;gap:.5rem;align-items:center}
+.filter-tab{padding:6px 13px;border-radius:20px;border:1px solid var(--border);background:none;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;color:var(--ash);cursor:pointer;transition:all .2s}
+.filter-tab:hover{color:var(--ink);border-color:var(--ash-l)}
+.filter-tab.active{background:var(--red);color:var(--gold-l);border-color:var(--red)}
+.fsearch{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);padding:7px 11px;border-radius:6px;min-width:180px}
+.fsearch:focus-within{background:var(--white);border-color:var(--gold)}
+.fsearch svg{width:14px;height:14px;color:var(--ash);flex-shrink:0}
+.fsearch input{border:none;background:none;outline:none;font-family:'DM Sans',sans-serif;font-size:.8rem;color:var(--ink);width:100%}
+.fsearch input::placeholder{color:var(--ash-l)}
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group.full{grid-column:1/-1}
+label.lbl{font-size:.73rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ash)}
+.finput,.fselect,.ftextarea{width:100%;padding:10px 12px;background:rgba(255,255,255,.75);border:1px solid var(--border2);font-family:'DM Sans',sans-serif;font-size:.875rem;color:var(--ink);outline:none;transition:all .25s;border-radius:5px;-webkit-appearance:none}
+.finput:focus,.fselect:focus,.ftextarea:focus{background:var(--white);border-color:var(--red);box-shadow:0 0 0 3px rgba(123,30,34,.08)}
+.fselect{cursor:pointer}
+.ftextarea{resize:vertical;min-height:90px}
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--white);border-radius:10px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:1.3rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--white);z-index:2}
+.modal-ttl{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:var(--ink)}
+.modal-close{width:30px;height:30px;border-radius:6px;background:var(--surface);border:none;display:flex;align-items:center;justify-content:center;color:var(--ash);transition:all .2s;cursor:pointer}
+.modal-close:hover{background:var(--err-bg);color:var(--err)}
+.modal-close svg{width:15px;height:15px}
+.modal-body{padding:1.4rem 1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.6rem;background:var(--surface)}
+/* PROGRESS */
+.prog-wrap{background:var(--surface2);border-radius:4px;overflow:hidden;height:8px}
+.prog-fill{height:100%;border-radius:4px;transition:width .8s ease}
+/* TOGGLE */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-wrap:last-child{border-bottom:none}
+.toggle-label{font-size:.845rem;font-weight:500;color:var(--ink)}
+.toggle-sub{font-size:.72rem;color:var(--ash)}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--surface2);border-radius:20px;cursor:pointer;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:var(--white);border-radius:50%;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked+.toggle-slider{background:var(--red)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+/* GRID LAYOUTS */
+.mg{display:grid;grid-template-columns:1fr 340px;gap:1.2rem}
+.mg-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.col-r{display:flex;flex-direction:column;gap:1.2rem}
+/* ALERTS */
+.al-list{padding:.5rem}
+.al{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:7px;margin-bottom:.5rem;border:1px solid transparent}
+.al:last-child{margin-bottom:0}
+.al-err{background:var(--err-bg);border-color:rgba(155,28,28,.15)}
+.al-warn{background:var(--warn-bg);border-color:rgba(180,83,9,.15)}
+.al-ok{background:var(--ok-bg);border-color:rgba(27,107,58,.15)}
+.al-blue{background:var(--blue-bg);border-color:rgba(29,78,216,.15)}
+.al-ico{flex-shrink:0;margin-top:1px}
+.al-err .al-ico{color:var(--err)}
+.al-warn .al-ico{color:var(--warn)}
+.al-ok .al-ico{color:var(--ok)}
+.al-blue .al-ico{color:var(--blue)}
+.al-ttl{font-size:.82rem;font-weight:600;color:var(--ink)}
+.al-sub{font-size:.73rem;color:var(--ash);margin-top:2px}
+/* QUICK GRID */
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;padding:.9rem}
+.qbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;color:var(--ash);cursor:pointer;transition:all .2s;text-align:center}
+.qbtn svg{width:20px;height:20px}
+.qbtn:hover{background:var(--white);color:var(--ink);border-color:rgba(201,168,76,.4);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.qbtn-r{background:rgba(123,30,34,.06);border-color:rgba(123,30,34,.15);color:var(--red)}
+.qbtn-r:hover{background:var(--red);color:var(--gold-l);box-shadow:0 4px 14px rgba(123,30,34,.35)}
+/* ACTIVITY */
+.act-list{padding:.4rem .5rem}
+.act-i{display:flex;gap:11px;padding:9px 8px;border-radius:6px;transition:background .15s;align-items:flex-start}
+.act-i:hover{background:var(--surface)}
+.act-dot{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.dot-r{background:rgba(123,30,34,.1);color:var(--red)}
+.dot-g{background:rgba(201,168,76,.12);color:var(--gold-d)}
+.dot-ok{background:var(--ok-bg);color:var(--ok)}
+.dot-b{background:var(--blue-bg);color:var(--blue)}
+.act-msg{font-size:.8rem;color:var(--ink);font-weight:500;line-height:1.4}
+.act-time{font-size:.68rem;color:var(--ash);margin-top:1px}
+/* USER CARDS */
+.user-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--white);transition:all .2s}
+.user-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.06);border-color:rgba(201,168,76,.3)}
+.user-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-weight:600;font-size:.875rem;color:var(--ink)}
+.user-email{font-size:.72rem;color:var(--ash);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-actions{display:flex;gap:.4rem}
+/* ROLE CARDS */
+.role-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.3rem;transition:all .2s}
+.role-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.07);border-color:rgba(201,168,76,.3)}
+.role-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.8rem;gap:.5rem;flex-wrap:wrap}
+.role-name{font-weight:700;font-size:.9rem;color:var(--ink);margin-bottom:.25rem}
+.role-desc{font-size:.75rem;color:var(--ash);line-height:1.5}
+.role-perms{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.9rem}
+.perm{font-size:.65rem;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--surface2);color:var(--ash)}
+.perm-ok{background:var(--ok-bg);color:var(--ok)}
+/* NC CARDS */
+.nc{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.2rem;display:flex;flex-direction:column;gap:.75rem;transition:all .2s}
+.nc:hover{box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.nc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.nc-title{font-weight:700;font-size:.875rem;color:var(--ink)}
+.nc-code{font-size:.7rem;color:var(--ash);margin-top:2px}
+.nc-body{font-size:.8rem;color:var(--ink6);line-height:1.6}
+.nc-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.nc-meta{font-size:.7rem;color:var(--ash)}
+/* OVERLAY + FAB */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150}
+.sb-overlay.active{display:block}
+.fab{position:fixed;bottom:22px;right:22px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;color:var(--white);cursor:pointer;z-index:300;box-shadow:0 8px 24px rgba(201,168,76,.4);transition:transform .3s,box-shadow .3s;border:none}
+.fab:hover{transform:scale(1.08);box-shadow:0 12px 30px rgba(201,168,76,.5)}
+.fab svg{width:22px;height:22px}
+/* TOAST */
+.toast-container{position:fixed;bottom:80px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast-item{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:var(--white);border-radius:8px;font-size:.82rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:220px;max-width:320px;animation:toastIn .3s ease;border-left:3px solid var(--gold);pointer-events:all}
+.toast-item.hiding{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(20px)}}
+.toast-ok{border-left-color:var(--ok)}
+.toast-err{border-left-color:var(--err)}
+.toast-warn{border-left-color:var(--warn)}
+/* PAGINATION */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-top:1px solid var(--border);flex-wrap:wrap;gap:.5rem}
+.page-btns{display:flex;gap:.4rem;flex-wrap:wrap}
+.pag-info{font-size:.78rem;color:var(--ash)}
+/* RESPONSIVE */
+@media(max-width:1200px){
+  .sg{grid-template-columns:repeat(2,1fr)}
+  .mg{grid-template-columns:1fr}
+  .col-r{flex-direction:row;flex-wrap:wrap}
+  .col-r>*{flex:1;min-width:280px}
+}
+@media(max-width:1024px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .layout{margin-left:0}
+  .topbar-hbg{display:flex}
+  .mg-3{grid-template-columns:1fr 1fr}
+  .tsearch{width:160px}
+}
+@media(max-width:768px){
+  :root{--sw:240px}
+  .page{padding:1.2rem 1rem 2rem}
+  .sg{grid-template-columns:1fr 1fr;gap:.75rem}
+  .topbar{padding:0 1rem}
+  .tsearch{display:none}
+  .ph{flex-direction:column;align-items:flex-start}
+  .ph-actions{width:100%}
+  .ph-actions .btn{flex:1;justify-content:center}
+  .col-r{flex-direction:column}
+  .col-r>*{min-width:unset}
+  .form-grid{grid-template-columns:1fr}
+  .mg-3{grid-template-columns:1fr}
+  .filters-r{width:100%;margin-left:0}
+  .fsearch{flex:1;min-width:0}
+}
+@media(max-width:480px){
+  .sg{grid-template-columns:1fr}
+  .sc-num{font-size:1.6rem}
+  .ph-title{font-size:1.35rem}
+  .qg{grid-template-columns:1fr 1fr}
+  .user-card{flex-wrap:wrap}
+}
+
+</style>
+</head>
+<body>
+
+<div class="sb-overlay" id="overlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-mark"><svg fill="none" viewBox="0 0 24 24" stroke="#E8C97A" stroke-width="1.8" width="18"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+    <span class="sb-name">Indusecc <em>SGC</em></span>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Principal</div>
+    <button class="nav-i active" onclick="nav('dashboard',this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Panel General
+    </button>
+    <button class="nav-i" onclick="nav('documentos',this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+      Documentos ISO <span class="nbadge">142</span>
+    </button>
+    <button class="nav-i" onclick="nav('auditorias',this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      Auditorías <span class="nbadge">3</span>
+    </button>
+    <button class="nav-i" onclick="nav('mejora',this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Mejora Continua
+    </button>
+    <button class="nav-i" onclick="nav('riesgos',this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      Matriz de Riesgos
+    </button>
+    <button class="nav-i" onclick="window.location.href='calendario-admin.html'">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Calendario
+    </button>
+    <div class="sb-section">Administración</div>
+    <button class="nav-i" onclick="nav('usuarios',this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      Usuarios y Roles
+    </button>
+    <button class="nav-i" onclick="nav('config',this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      Configuración
+    </button>
+    <button class="nav-i" onclick="nav('reportes',this)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Reportes
+    </button>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user" onclick="openModal('modal-perfil')" title="Ver mi perfil">
+      <div class="sb-avatar" id="sb-avatar-text">AG</div>
+      <div style="flex:1;min-width:0">
+        <div class="sb-uname" id="sb-uname">Ana García</div>
+        <div class="sb-urole" id="sb-urole">Administrador</div>
+      </div>
+      <svg fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.3)" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+    </div>
+  </div>
+</aside>
+
+<div class="layout">
+  <header class="topbar">
+    <button class="topbar-hbg" onclick="toggleSidebar()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="topbar-bc">
+      <span>Indusecc SGC</span>
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="13"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      <strong id="bc-label">Panel General</strong>
+    </div>
+    <div class="topbar-r">
+      <div class="tsearch">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" placeholder="Buscar…" oninput="globalSearch(this.value)">
+      </div>
+      <div style="position:relative">
+        <button class="tbtn" id="notif-btn" onclick="toggleNotifPanel()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div id="notif-panel" style="display:none;position:absolute;top:40px;right:0;width:300px;background:var(--white);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.12);z-index:400;overflow:hidden">
+          <div style="padding:.9rem 1.1rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+            <span style="font-weight:700;font-size:.85rem">Notificaciones</span>
+            <span class="badge b-err" style="font-size:.62rem">2 nuevas</span>
+          </div>
+          <div style="padding:.4rem">
+            <div style="display:flex;gap:10px;padding:10px 11px;border-radius:6px;cursor:pointer;background:rgba(254,226,226,.3)" onmouseover="this.style.background='rgba(254,226,226,.5)'" onmouseout="this.style.background='rgba(254,226,226,.3)'">
+              <div style="width:8px;height:8px;background:var(--err);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+              <div><div style="font-size:.8rem;font-weight:600">PR-COM-003 vencido</div><div style="font-size:.72rem;color:var(--ash)">Hoy, 08:00</div></div>
+            </div>
+            <div style="display:flex;gap:10px;padding:10px 11px;border-radius:6px;cursor:pointer" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'">
+              <div style="width:8px;height:8px;background:var(--warn);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+              <div><div style="font-size:.8rem;font-weight:600">Auditoría Q1 — 11 días</div><div style="font-size:.72rem;color:var(--ash)">Ayer, 15:20</div></div>
+            </div>
+            <div style="display:flex;gap:10px;padding:10px 11px;border-radius:6px;cursor:pointer" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'">
+              <div style="width:8px;height:8px;background:var(--ok);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+              <div><div style="font-size:.8rem;font-weight:600">PR-CAL-001 actualizado v.04</div><div style="font-size:.72rem;color:var(--ash)">Hoy, 09:42</div></div>
+            </div>
+          </div>
+          <div style="padding:.7rem 1.1rem;border-top:1px solid var(--border);text-align:center">
+            <span style="font-size:.75rem;color:var(--red);font-weight:600;cursor:pointer">Ver todas las notificaciones →</span>
+          </div>
+        </div>
+      </div>
+      <button class="tbtn" onclick="openModal('modal-perfil')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      </button>
+    </div>
+  </header>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+  <main class="page active" id="p-dashboard">
+    <div class="ph">
+      <div><h1 class="ph-title">Resumen del <em>Sistema</em></h1><p class="ph-sub">ISO 9001:2015 — 4 Mar 2026</p></div>
+      <div class="ph-actions">
+        <button class="btn btn-out"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Exportar</button>
+        <button class="btn btn-red" onclick="openModal('modal-upload')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>Subir Documento</button>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sc sc-gold"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><span class="trend trend-up">↑ +4</span></div><div class="sc-num">142</div><div class="sc-lbl">Docs. Vigentes</div><div class="sc-bar"><div class="sc-bar-f" style="width:87%"></div></div></div>
+      <div class="sc sc-warn"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><span class="trend trend-dn">Crítico</span></div><div class="sc-num">8</div><div class="sc-lbl">Por Vencer (30d)</div><div class="sc-bar"><div class="sc-bar-f" style="width:40%"></div></div></div>
+      <div class="sc sc-red"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div><span class="trend trend-n">Pendiente</span></div><div class="sc-num">3</div><div class="sc-lbl">En Revisión</div><div class="sc-bar"><div class="sc-bar-f" style="width:25%"></div></div></div>
+      <div class="sc sc-ok"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg></div><span class="trend trend-up">ISO</span></div><div class="sc-num">96%</div><div class="sc-lbl">Cumplimiento SGC</div><div class="sc-bar"><div class="sc-bar-f" style="width:96%"></div></div></div>
+    </div>
+    <div class="mg">
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="card-title">Modificaciones Recientes</div><div class="card-sub">Últimos 30 días</div></div></div><a class="card-link" onclick="nav('documentos',null)">Ver todos →</a></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Documento</th><th>Versión</th><th>Estado</th><th>Fecha</th><th></th></tr></thead><tbody>
+            <tr><td><div class="dn"><div class="dn-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div><div><div class="dn-title">Control de Información Documentada</div><div class="dn-code">PR-CAL-001</div></div></div></td><td style="font-size:.8rem;color:var(--ash);font-weight:600">v.04</td><td><span class="badge b-ok">Vigente</span></td><td style="font-size:.78rem;color:var(--ash)">26 Feb 2026</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button></div></td></tr>
+            <tr><td><div class="dn"><div class="dn-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div><div><div class="dn-title">Manual del SGC</div><div class="dn-code">MA-SGC-001</div></div></div></td><td style="font-size:.8rem;color:var(--ash);font-weight:600">v.02</td><td><span class="badge b-warn">En Revisión</span></td><td style="font-size:.78rem;color:var(--ash)">25 Feb 2026</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button></div></td></tr>
+            <tr><td><div class="dn"><div class="dn-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div><div><div class="dn-title">Procedimiento de Compras</div><div class="dn-code">PR-COM-003</div></div></div></td><td style="font-size:.8rem;color:var(--ash);font-weight:600">v.03</td><td><span class="badge b-err">Vencido</span></td><td style="font-size:.78rem;color:var(--ash)">15 Ene 2026</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn ibtn-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button></div></td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-ink"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="card-title">Actividad Reciente</div></div></div></div>
+          <div class="act-list">
+            <div class="act-i"><div class="act-dot dot-g">↑</div><div style="flex:1"><div class="act-msg">PR-CAL-001 actualizado a versión 4</div><div class="act-time">Hoy, 09:42 — Admin</div></div></div>
+            <div class="act-i"><div class="act-dot dot-r">!</div><div style="flex:1"><div class="act-msg">Alerta: Procedimiento Compras vencido</div><div class="act-time">Hoy, 08:00 — sistema</div></div></div>
+            <div class="act-i"><div class="act-dot dot-ok">✓</div><div style="flex:1"><div class="act-msg">Auditoría Interna Q1 programada</div><div class="act-time">Ayer, 15:20 — L. García</div></div></div>
+            <div class="act-i"><div class="act-dot dot-g">↑</div><div style="flex:1"><div class="act-msg">Usuario M. López inició sesión</div><div class="act-time">Ayer, 14:05 — sistema</div></div></div>
+            <div class="act-i"><div class="act-dot dot-ok">✓</div><div style="flex:1"><div class="act-msg">Acción AC-2026-002 avanzó a 70%</div><div class="act-time">Ayer, 11:30 — C. Pérez</div></div></div>
+            <div class="act-i"><div class="act-dot dot-r">!</div><div style="flex:1"><div class="act-msg">NC-2025-018 próxima a vencer — 10 días</div><div class="act-time">Ayer, 08:00 — sistema</div></div></div>
+          </div>
+        </div>
+        <!-- Gráfica de cumplimiento mensual -->
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-ok"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div><div><div class="card-title">Cumplimiento Mensual SGC</div><div class="card-sub">Últimos 6 meses — 2025/2026</div></div></div></div>
+          <div style="padding:1.2rem 1.4rem">
+            <div style="display:flex;align-items:flex-end;gap:8px;height:100px;margin-bottom:.7rem">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;background:var(--ok);border-radius:4px 4px 0 0;height:88px;opacity:.7;transition:opacity .2s" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.7'" title="88%"></div><div style="font-size:.65rem;color:var(--ash);font-weight:600">Oct</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;background:var(--ok);border-radius:4px 4px 0 0;height:90px;opacity:.7;transition:opacity .2s" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.7'" title="90%"></div><div style="font-size:.65rem;color:var(--ash);font-weight:600">Nov</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;background:var(--gold);border-radius:4px 4px 0 0;height:85px;opacity:.7;transition:opacity .2s" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.7'" title="85%"></div><div style="font-size:.65rem;color:var(--ash);font-weight:600">Dic</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;background:var(--ok);border-radius:4px 4px 0 0;height:91px;opacity:.7;transition:opacity .2s" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.7'" title="91%"></div><div style="font-size:.65rem;color:var(--ash);font-weight:600">Ene</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;background:var(--ok);border-radius:4px 4px 0 0;height:94px;opacity:.7;transition:opacity .2s" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.7'" title="94%"></div><div style="font-size:.65rem;color:var(--ash);font-weight:600">Feb</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:100%;background:linear-gradient(to top,var(--red),var(--ok));border-radius:4px 4px 0 0;height:96px;box-shadow:0 0 8px rgba(27,107,58,.3)" title="96%"></div><div style="font-size:.65rem;color:var(--ink);font-weight:700">Mar</div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:.73rem;color:var(--ash)">Tendencia: <span style="color:var(--ok);font-weight:700">↑ +8% vs Oct 2025</span></div>
+              <div style="font-size:.73rem;font-weight:700;color:var(--ok)">96% actual</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-r">
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div><div><div class="card-title">Alertas Activas</div></div></div><span style="font-size:.68rem;background:var(--err-bg);color:var(--err);font-weight:700;padding:3px 8px;border-radius:4px">2</span></div><div class="al-list"><div class="al al-err"><div class="al-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div><div><div class="al-ttl">PR-COM-003 vencido</div><div class="al-sub">Actualización urgente requerida</div></div></div><div class="al al-warn"><div class="al-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="al-ttl">Auditoría Interna — 15 Mar</div><div class="al-sub">Preparar evidencias documentales</div></div></div></div></div>
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-ink"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><div><div class="card-title">Accesos Rápidos</div></div></div></div><div class="qg"><button class="qbtn qbtn-r" onclick="openModal('modal-upload')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>Subir Doc.</button><button class="qbtn" onclick="nav('documentos',null)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--gold-d)"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Documentos</button><button class="qbtn" onclick="nav('auditorias',null)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--gold-d)"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>Auditorías</button><button class="qbtn" onclick="nav('reportes',null)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--gold-d)"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Reporte</button></div></div>
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="card-title">Próximos Vencimientos</div><div class="card-sub">Siguientes 60 días</div></div></div></div>
+          <div style="padding:.5rem">
+            <div style="display:flex;align-items:center;gap:11px;padding:9px 8px;border-radius:6px" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'"><div style="width:36px;text-align:center;flex-shrink:0"><div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:900;color:var(--warn);line-height:1">5</div><div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ash)">Mar</div></div><div style="width:1px;height:30px;background:var(--border);flex-shrink:0"></div><div style="flex:1;min-width:0"><div style="font-size:.8rem;font-weight:600;color:var(--ink)">IT-SGC-007 Instructivo</div><div style="font-size:.68rem;color:var(--ash)">Revisión en 6 días</div></div><span class="badge b-warn">6d</span></div>
+            <div style="display:flex;align-items:center;gap:11px;padding:9px 8px;border-radius:6px" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'"><div style="width:36px;text-align:center;flex-shrink:0"><div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:900;color:var(--gold-d);line-height:1">15</div><div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ash)">Mar</div></div><div style="width:1px;height:30px;background:var(--border);flex-shrink:0"></div><div style="flex:1;min-width:0"><div style="font-size:.8rem;font-weight:600;color:var(--ink)">Auditoría Interna Q1</div><div style="font-size:.68rem;color:var(--ash)">Preparar evidencias</div></div><span class="badge b-warn">16d</span></div>
+            <div style="display:flex;align-items:center;gap:11px;padding:9px 8px;border-radius:6px" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'"><div style="width:36px;text-align:center;flex-shrink:0"><div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:900;color:var(--ink);line-height:1">2</div><div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ash)">Abr</div></div><div style="width:1px;height:30px;background:var(--border);flex-shrink:0"></div><div style="flex:1;min-width:0"><div style="font-size:.8rem;font-weight:600;color:var(--ink)">Revisión por Dirección</div><div style="font-size:.68rem;color:var(--ash)">Informe anual SGC</div></div><span class="badge b-gray">34d</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<!-- ══════════ DOCUMENTOS ISO ══════════ -->
+  <main class="page" id="p-documentos">
+    <div class="ph">
+      <div><h1 class="ph-title">Documentos <em>ISO</em></h1><p class="ph-sub">Gestión documental ISO 9001:2015 — 142 documentos activos</p></div>
+      <div class="ph-actions">
+        <button class="btn btn-out"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Exportar</button>
+        <button class="btn btn-red" onclick="openModal('modal-upload')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>Nuevo Documento</button>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sc sc-gold"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><span class="trend trend-up">Total</span></div><div class="sc-num">142</div><div class="sc-lbl">Vigentes</div><div class="sc-bar"><div class="sc-bar-f" style="width:100%"></div></div></div>
+      <div class="sc sc-warn"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><span class="trend trend-dn">Urgente</span></div><div class="sc-num">8</div><div class="sc-lbl">Por Vencer</div><div class="sc-bar"><div class="sc-bar-f" style="width:40%"></div></div></div>
+      <div class="sc sc-red"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div><span class="trend trend-dn">Crítico</span></div><div class="sc-num">3</div><div class="sc-lbl">Vencidos</div><div class="sc-bar"><div class="sc-bar-f" style="width:20%"></div></div></div>
+      <div class="sc sc-blue"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></div><span class="trend trend-n">Review</span></div><div class="sc-num">5</div><div class="sc-lbl">En Revisión</div><div class="sc-bar"><div class="sc-bar-f" style="width:30%"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="filters">
+        <button class="filter-tab active" onclick="setFilter(this)">Todos</button>
+        <button class="filter-tab" onclick="setFilter(this)">Procedimientos</button>
+        <button class="filter-tab" onclick="setFilter(this)">Manuales</button>
+        <button class="filter-tab" onclick="setFilter(this)">Formatos</button>
+        <button class="filter-tab" onclick="setFilter(this)">Instructivos</button>
+        <div class="filters-r">
+          <div class="fsearch"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg><input placeholder="Buscar documento…"></div>
+          <button class="btn btn-ghost"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>Filtrar</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Código</th><th>Nombre del Documento</th><th>Tipo</th><th>Versión</th><th>Estado</th><th>Vigencia</th><th>Responsable</th><th></th></tr></thead><tbody>
+        <tr><td style="font-weight:700;color:var(--red);font-size:.78rem">PR-CAL-001</td><td><div style="font-weight:600;font-size:.845rem">Control de Información Documentada</div></td><td><span class="badge b-blue">Procedimiento</span></td><td style="color:var(--ash);font-weight:600;font-size:.8rem">v.04</td><td><span class="badge b-ok">Vigente</span></td><td style="font-size:.78rem;color:var(--ash)">26 Feb 2027</td><td style="font-size:.78rem">A. García</td><td><div style="display:flex;gap:.3rem"><button class="ibtn" title="Ver"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn" title="Editar"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button><button class="ibtn" title="Descargar"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button></div></td></tr>
+        <tr><td style="font-weight:700;color:var(--red);font-size:.78rem">MA-SGC-001</td><td><div style="font-weight:600;font-size:.845rem">Manual del Sistema de Gestión de Calidad</div></td><td><span class="badge b-gray">Manual</span></td><td style="color:var(--ash);font-weight:600;font-size:.8rem">v.02</td><td><span class="badge b-warn">En Revisión</span></td><td style="font-size:.78rem;color:var(--ash)">—</td><td style="font-size:.78rem">M. López</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button></div></td></tr>
+        <tr><td style="font-weight:700;color:var(--red);font-size:.78rem">FO-RH-015</td><td><div style="font-weight:600;font-size:.845rem">Matriz de Identificación de Riesgos</div></td><td><span class="badge b-gray">Formato</span></td><td style="color:var(--ash);font-weight:600;font-size:.8rem">v.05</td><td><span class="badge b-ok">Vigente</span></td><td style="font-size:.78rem;color:var(--ash)">20 Feb 2027</td><td style="font-size:.78rem">A. García</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button></div></td></tr>
+        <tr><td style="font-weight:700;color:var(--red);font-size:.78rem">PR-COM-003</td><td><div style="font-weight:600;font-size:.845rem">Procedimiento de Compras</div></td><td><span class="badge b-blue">Procedimiento</span></td><td style="color:var(--ash);font-weight:600;font-size:.8rem">v.03</td><td><span class="badge b-err">Vencido</span></td><td style="font-size:.78rem;color:var(--err);font-weight:600">15 Ene 2026</td><td style="font-size:.78rem">R. Torres</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn ibtn-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button></div></td></tr>
+        <tr><td style="font-weight:700;color:var(--red);font-size:.78rem">IT-PRD-008</td><td><div style="font-weight:600;font-size:.845rem">Instructivo de Control de Producción</div></td><td><span class="badge b-gray">Instructivo</span></td><td style="color:var(--ash);font-weight:600;font-size:.8rem">v.01</td><td><span class="badge b-ok">Vigente</span></td><td style="font-size:.78rem;color:var(--ash)">10 Jun 2026</td><td style="font-size:.78rem">L. Martínez</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button></div></td></tr>
+      </tbody></table></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-top:1px solid var(--border)">
+        <span style="font-size:.78rem;color:var(--ash)">Mostrando 5 de 142 documentos</span>
+        <div style="display:flex;gap:.4rem">
+          <button class="btn btn-ghost" style="padding:6px 10px">← Anterior</button>
+          <button class="btn btn-ghost" style="padding:6px 10px;background:var(--red);color:var(--gold-l);border-color:var(--red)">1</button>
+          <button class="btn btn-ghost" style="padding:6px 10px">2</button>
+          <button class="btn btn-ghost" style="padding:6px 10px">3</button>
+          <button class="btn btn-ghost" style="padding:6px 10px">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<!-- ══════════ AUDITORÍAS ══════════ -->
+  <main class="page" id="p-auditorias">
+    <div class="ph">
+      <div><h1 class="ph-title">Auditorías <em>Internas</em></h1><p class="ph-sub">Planificación y seguimiento de auditorías ISO 9001:2015</p></div>
+      <div class="ph-actions">
+        <button class="btn btn-out"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Exportar Plan</button>
+        <button class="btn btn-red" onclick="openModal('modal-auditoria')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>Nueva Auditoría</button>
+      </div>
+    </div>
+    <div class="sg sg-3" style="grid-template-columns:repeat(3,1fr)">
+      <div class="sc sc-blue"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div><span class="trend trend-n">2026</span></div><div class="sc-num">5</div><div class="sc-lbl">Auditorías Programadas</div><div class="sc-bar"><div class="sc-bar-f" style="width:50%"></div></div></div>
+      <div class="sc sc-warn"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div><span class="trend trend-dn">Abiertas</span></div><div class="sc-num">7</div><div class="sc-lbl">No Conformidades</div><div class="sc-bar"><div class="sc-bar-f" style="width:35%"></div></div></div>
+      <div class="sc sc-ok"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><span class="trend trend-up">Cerradas</span></div><div class="sc-num">12</div><div class="sc-lbl">NC Resueltas (año)</div><div class="sc-bar"><div class="sc-bar-f" style="width:80%"></div></div></div>
+    </div>
+    <div class="mg">
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div><div><div class="card-title">Plan de Auditorías 2026</div></div></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Auditoría</th><th>Tipo</th><th>Área</th><th>Auditor</th><th>Fecha</th><th>Estado</th><th>NC</th><th></th></tr></thead><tbody>
+            <tr><td style="font-weight:700;font-size:.845rem">AI-2026-Q1</td><td><span class="badge b-blue">Interna</span></td><td style="font-size:.8rem">Calidad / Producción</td><td style="font-size:.8rem">L. García</td><td style="font-size:.78rem;color:var(--warn);font-weight:600">15 Mar 2026</td><td><span class="badge b-warn">Programada</span></td><td style="font-size:.8rem;font-weight:700;color:var(--warn)">—</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></td></tr>
+            <tr><td style="font-weight:700;font-size:.845rem">AI-2025-Q4</td><td><span class="badge b-blue">Interna</span></td><td style="font-size:.8rem">RRHH / Compras</td><td style="font-size:.8rem">A. García</td><td style="font-size:.78rem;color:var(--ash)">10 Dic 2025</td><td><span class="badge b-ok">Completada</span></td><td style="font-size:.8rem;font-weight:700;color:var(--err)">3</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button></div></td></tr>
+            <tr><td style="font-weight:700;font-size:.845rem">AE-2025-ISO</td><td><span class="badge b-gray">Externa</span></td><td style="font-size:.8rem">Todo el SGC</td><td style="font-size:.8rem">Bureau Veritas</td><td style="font-size:.78rem;color:var(--ash)">5 Nov 2025</td><td><span class="badge b-ok">Completada</span></td><td style="font-size:.8rem;font-weight:700;color:var(--warn)">2</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button></div></td></tr>
+          </tbody></table></div>
+        </div>
+        <!-- NC Open -->
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div><div><div class="card-title">No Conformidades Abiertas</div><div class="card-sub">Requieren acción correctiva</div></div></div><button class="btn btn-out" style="padding:6px 12px;font-size:.75rem">Ver todas</button></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:1.2rem">
+            <div class="nc"><div class="nc-top"><div><div class="nc-title">Control de documentos sin firma</div><div class="nc-code">NC-2025-018 · Calidad</div></div><span class="badge b-err">Mayor</span></div><div class="nc-body">Se detectaron 4 documentos sin firma de aprobación en el área de producción durante la auditoría Q4.</div><div class="nc-footer"><span class="nc-meta">Vence: 15 Mar 2026</span><div style="display:flex;gap:.35rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></div></div>
+            <div class="nc"><div class="nc-top"><div><div class="nc-title">Registro de capacitaciones incompleto</div><div class="nc-code">NC-2025-019 · RRHH</div></div><span class="badge b-warn">Menor</span></div><div class="nc-body">Los registros de asistencia a capacitaciones no incluyen evidencia de evaluación de efectividad.</div><div class="nc-footer"><span class="nc-meta">Vence: 30 Mar 2026</span><div style="display:flex;gap:.35rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-r">
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div><div><div class="card-title">Próxima Auditoría</div></div></div></div>
+          <div style="padding:1.2rem">
+            <div style="background:linear-gradient(135deg,var(--red-k),var(--red-d));border-radius:8px;padding:1.2rem;color:var(--white);margin-bottom:1rem">
+              <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--gold-l);margin-bottom:.5rem">AI-2026-Q1</div>
+              <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;margin-bottom:.3rem">Auditoría Interna</div>
+              <div style="font-size:.8rem;color:rgba(255,255,255,.6)">Calidad &amp; Producción</div>
+              <div style="margin-top:1rem;padding-top:.8rem;border-top:1px solid rgba(201,168,76,.2);display:flex;justify-content:space-between">
+                <div><div style="font-size:.68rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.1em">Fecha</div><div style="font-size:.9rem;font-weight:700;color:var(--gold-l)">15 Mar 2026</div></div>
+                <div><div style="font-size:.68rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.1em">Auditor</div><div style="font-size:.9rem;font-weight:700">L. García</div></div>
+                <div><div style="font-size:.68rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.1em">Días</div><div style="font-size:.9rem;font-weight:700;color:var(--gold-l)">11</div></div>
+              </div>
+            </div>
+            <div style="margin-bottom:.5rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.4rem"><span style="font-weight:600">Preparación</span><span style="color:var(--ash)">60%</span></div><div class="prog-wrap"><div class="prog-fill" style="width:60%;background:var(--gold)"></div></div></div>
+            <button class="btn btn-red" style="width:100%;justify-content:center;margin-top:.8rem">Gestionar Auditoría</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-ink"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg></div><div><div class="card-title">NC por Área</div></div></div></div>
+          <div style="padding:1rem">
+            <div style="margin-bottom:.9rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.35rem"><span>Calidad</span><span style="font-weight:700;color:var(--err)">3</span></div><div class="prog-wrap"><div class="prog-fill" style="width:75%;background:var(--red)"></div></div></div>
+            <div style="margin-bottom:.9rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.35rem"><span>Compras</span><span style="font-weight:700;color:var(--warn)">2</span></div><div class="prog-wrap"><div class="prog-fill" style="width:50%;background:#F59E0B"></div></div></div>
+            <div style="margin-bottom:.9rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.35rem"><span>RRHH</span><span style="font-weight:700;color:var(--warn)">2</span></div><div class="prog-wrap"><div class="prog-fill" style="width:50%;background:#F59E0B"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.35rem"><span>Producción</span><span style="font-weight:700;color:var(--ok)">0</span></div><div class="prog-wrap"><div class="prog-fill" style="width:0%;background:#16A34A"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<!-- ══════════ MEJORA CONTINUA ══════════ -->
+  <main class="page" id="p-mejora">
+    <div class="ph">
+      <div><h1 class="ph-title">Mejora <em>Continua</em></h1><p class="ph-sub">Gestión de acciones correctivas, preventivas y oportunidades de mejora</p></div>
+      <div class="ph-actions">
+        <button class="btn btn-out"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Exportar</button>
+        <button class="btn btn-red" onclick="openModal('modal-accion')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>Nueva Acción</button>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sc sc-blue"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><span class="trend trend-n">Total</span></div><div class="sc-num">18</div><div class="sc-lbl">Acciones Abiertas</div><div class="sc-bar"><div class="sc-bar-f" style="width:60%"></div></div></div>
+      <div class="sc sc-warn"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><span class="trend trend-dn">Alerta</span></div><div class="sc-num">5</div><div class="sc-lbl">Vencidas</div><div class="sc-bar"><div class="sc-bar-f" style="width:28%"></div></div></div>
+      <div class="sc sc-ok"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><span class="trend trend-up">↑ 80%</span></div><div class="sc-num">24</div><div class="sc-lbl">Cerradas (año)</div><div class="sc-bar"><div class="sc-bar-f" style="width:80%"></div></div></div>
+      <div class="sc sc-gold"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div><span class="trend trend-up">Nuevas</span></div><div class="sc-num">7</div><div class="sc-lbl">Oportunidades</div><div class="sc-bar"><div class="sc-bar-f" style="width:45%"></div></div></div>
+    </div>
+    <div class="mg">
+      <div class="card">
+        <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div><div><div class="card-title">Acciones Correctivas y Preventivas</div></div></div>
+          <div style="display:flex;gap:.4rem">
+            <button class="filter-tab active" onclick="setFilter(this)" style="font-size:.72rem;padding:5px 10px">Todas</button>
+            <button class="filter-tab" onclick="setFilter(this)" style="font-size:.72rem;padding:5px 10px">Correctivas</button>
+            <button class="filter-tab" onclick="setFilter(this)" style="font-size:.72rem;padding:5px 10px">Preventivas</button>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Código</th><th>Descripción</th><th>Tipo</th><th>Origen</th><th>Responsable</th><th>Plazo</th><th>Avance</th><th>Estado</th></tr></thead><tbody>
+          <tr><td style="font-weight:700;font-size:.78rem;color:var(--red)">AC-2026-003</td><td style="font-size:.82rem;font-weight:500">Actualizar proceso de compras y verificación de proveedores</td><td><span class="badge b-err">Correctiva</span></td><td style="font-size:.78rem;color:var(--ash)">AI-2025-Q4</td><td style="font-size:.78rem">R. Torres</td><td style="font-size:.78rem;color:var(--err);font-weight:600">20 Mar 2026</td><td><div style="min-width:80px"><div style="font-size:.72rem;font-weight:700;margin-bottom:3px">40%</div><div class="prog-wrap" style="height:5px"><div class="prog-fill" style="width:40%;background:var(--warn)"></div></div></div></td><td><span class="badge b-warn">En Proceso</span></td></tr>
+          <tr><td style="font-weight:700;font-size:.78rem;color:var(--red)">AC-2026-002</td><td style="font-size:.82rem;font-weight:500">Implementar evaluación de efectividad en capacitaciones</td><td><span class="badge b-err">Correctiva</span></td><td style="font-size:.78rem;color:var(--ash)">NC-2025-019</td><td style="font-size:.78rem">C. Pérez</td><td style="font-size:.78rem;color:var(--ash)">30 Mar 2026</td><td><div style="min-width:80px"><div style="font-size:.72rem;font-weight:700;margin-bottom:3px">70%</div><div class="prog-wrap" style="height:5px"><div class="prog-fill" style="width:70%;background:var(--gold)"></div></div></div></td><td><span class="badge b-warn">En Proceso</span></td></tr>
+          <tr><td style="font-weight:700;font-size:.78rem;color:var(--red)">AP-2026-001</td><td style="font-size:.82rem;font-weight:500">Digitalizar registros de control de calidad en producción</td><td><span class="badge b-blue">Preventiva</span></td><td style="font-size:.78rem;color:var(--ash)">Revisión Dirección</td><td style="font-size:.78rem">M. López</td><td style="font-size:.78rem;color:var(--ash)">15 Abr 2026</td><td><div style="min-width:80px"><div style="font-size:.72rem;font-weight:700;margin-bottom:3px">15%</div><div class="prog-wrap" style="height:5px"><div class="prog-fill" style="width:15%;background:var(--blue)"></div></div></div></td><td><span class="badge b-gray">Iniciada</span></td></tr>
+          <tr><td style="font-weight:700;font-size:.78rem;color:var(--ok)">AC-2025-011</td><td style="font-size:.82rem;font-weight:500;color:var(--ash)">Actualización de instructivo de mantenimiento preventivo</td><td><span class="badge b-err">Correctiva</span></td><td style="font-size:.78rem;color:var(--ash)">AI-2025-Q3</td><td style="font-size:.78rem">A. García</td><td style="font-size:.78rem;color:var(--ash)">Dic 2025</td><td><div style="min-width:80px"><div style="font-size:.72rem;font-weight:700;margin-bottom:3px">100%</div><div class="prog-wrap" style="height:5px"><div class="prog-fill" style="width:100%;background:var(--ok)"></div></div></div></td><td><span class="badge b-ok">Cerrada</span></td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="col-r">
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div><div><div class="card-title">Oportunidades de Mejora</div><div class="card-sub">Sin acción asignada</div></div></div></div>
+          <div class="al-list">
+            <div class="al al-blue"><div class="al-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div><div><div class="al-ttl">Automatizar alertas de vencimiento</div><div class="al-sub">Notificaciones automáticas a responsables</div></div></div>
+            <div class="al al-blue"><div class="al-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div><div><div class="al-ttl">Integrar módulo de encuestas</div><div class="al-sub">Satisfacción cliente post-servicio</div></div></div>
+            <div class="al al-ok"><div class="al-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><div><div class="al-ttl">Reducir tiempo de aprobación de docs.</div><div class="al-sub">De 5 días a 2 días hábiles</div></div></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-ink"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div><div><div class="card-title">Eficacia por Área</div></div></div></div>
+          <div style="padding:1rem">
+            <div style="margin-bottom:.85rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span>Calidad</span><span style="font-weight:700;color:var(--ok)">90%</span></div><div class="prog-wrap"><div class="prog-fill" style="width:90%;background:#16A34A"></div></div></div>
+            <div style="margin-bottom:.85rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span>Producción</span><span style="font-weight:700;color:var(--gold-d)">75%</span></div><div class="prog-wrap"><div class="prog-fill" style="width:75%;background:var(--gold)"></div></div></div>
+            <div style="margin-bottom:.85rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span>Compras</span><span style="font-weight:700;color:var(--warn)">55%</span></div><div class="prog-wrap"><div class="prog-fill" style="width:55%;background:#F59E0B"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span>RRHH</span><span style="font-weight:700;color:var(--blue)">68%</span></div><div class="prog-wrap"><div class="prog-fill" style="width:68%;background:#3B82F6"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<!-- ══════════ USUARIOS Y ROLES ══════════ -->
+  <main class="page" id="p-usuarios">
+    <div class="ph">
+      <div><h1 class="ph-title">Usuarios <em>y Roles</em></h1><p class="ph-sub">Gestión de accesos y permisos del sistema SGC</p></div>
+      <div class="ph-actions">
+        <button class="btn btn-out" onclick="openModal('modal-rol')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>Nuevo Rol</button>
+        <button class="btn btn-red" onclick="openModal('modal-usuario')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>Nuevo Usuario</button>
+      </div>
+    </div>
+    <div class="sg sg-3" style="grid-template-columns:repeat(3,1fr)">
+      <div class="sc sc-gold"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div><span class="trend trend-up">+2 este mes</span></div><div class="sc-num">14</div><div class="sc-lbl">Usuarios Activos</div><div class="sc-bar"><div class="sc-bar-f" style="width:100%"></div></div></div>
+      <div class="sc sc-blue"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div><span class="trend trend-n">Definidos</span></div><div class="sc-num">4</div><div class="sc-lbl">Roles del Sistema</div><div class="sc-bar"><div class="sc-bar-f" style="width:60%"></div></div></div>
+      <div class="sc sc-red"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div><span class="trend trend-n">Revisar</span></div><div class="sc-num">2</div><div class="sc-lbl">Inactivos</div><div class="sc-bar"><div class="sc-bar-f" style="width:15%"></div></div></div>
+    </div>
+    <div class="mg">
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div><div><div class="card-title">Usuarios del Sistema</div></div></div>
+          <div class="fsearch" style="margin:0 1.3rem .8rem;max-width:260px"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg><input placeholder="Buscar usuario…"></div>
+          </div>
+          <div style="padding:0 1rem 1rem;display:flex;flex-direction:column;gap:.6rem">
+            <div class="user-card"><div class="user-av" style="background:linear-gradient(135deg,var(--red-m),var(--red))"><span style="color:var(--gold-l)">AG</span></div><div class="user-info"><div class="user-name">Ana García</div><div class="user-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="b8d996dfd9cadbd1d9f8d1d6dccdcbdddbdb96dbd7d5">[email&#160;protected]</a></div></div><span class="badge b-err" style="flex-shrink:0">Administrador</span><div class="user-actions"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></div>
+            <div class="user-card"><div class="user-av" style="background:linear-gradient(135deg,#1D4ED8,#3B82F6)"><span style="color:#fff">LG</span></div><div class="user-info"><div class="user-name">Luis García</div><div class="user-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="b8d496dfd9cadbd1d9f8d1d6dccdcbdddbdb96dbd7d5">[email&#160;protected]</a></div></div><span class="badge b-blue" style="flex-shrink:0">Auditor</span><div class="user-actions"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></div>
+            <div class="user-card"><div class="user-av" style="background:linear-gradient(135deg,var(--gold-d),var(--gold))"><span style="color:var(--red-d)">ML</span></div><div class="user-info"><div class="user-name">Mario López</div><div class="user-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="acc182c0c3dcc9d6ecc5c2c8d9dfc9cfcf82cfc3c1">[email&#160;protected]</a></div></div><span class="badge b-warn" style="flex-shrink:0">Gestor Docs.</span><div class="user-actions"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></div>
+            <div class="user-card"><div class="user-av" style="background:linear-gradient(135deg,#065F46,#10B981)"><span style="color:#fff">RT</span></div><div class="user-info"><div class="user-name">Rosa Torres</div><div class="user-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="45376b312a37372036052c2b2130362026266b262a28">[email&#160;protected]</a></div></div><span class="badge b-gray" style="flex-shrink:0">Consultor</span><div class="user-actions"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></div>
+            <div class="user-card" style="opacity:.6"><div class="user-av" style="background:var(--surface2)"><span style="color:var(--ash)">CP</span></div><div class="user-info"><div class="user-name">Carlos Pérez</div><div class="user-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="61024f110413041b21080f0514120402024f020e0c">[email&#160;protected]</a></div></div><span class="badge b-gray" style="flex-shrink:0">Inactivo</span><div class="user-actions"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg></button></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-r">
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-blue" style="background:var(--blue-bg);color:var(--blue)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div><div><div class="card-title">Roles Definidos</div></div></div></div>
+          <div style="padding:.8rem;display:flex;flex-direction:column;gap:.7rem">
+            <div class="role-card"><div class="role-card-top"><div><div class="role-name">Administrador</div><div class="role-desc">Acceso total al sistema SGC</div></div><span class="badge b-err">1 usuario</span></div><div class="role-perms"><span class="perm perm-ok">Ver todo</span><span class="perm perm-ok">Editar</span><span class="perm perm-ok">Aprobar</span><span class="perm perm-ok">Eliminar</span><span class="perm perm-ok">Configurar</span></div></div>
+            <div class="role-card"><div class="role-card-top"><div><div class="role-name">Auditor</div><div class="role-desc">Gestión y ejecución de auditorías</div></div><span class="badge b-blue">2 usuarios</span></div><div class="role-perms"><span class="perm perm-ok">Ver documentos</span><span class="perm perm-ok">Crear NC</span><span class="perm perm-ok">Gestionar auditorías</span><span class="perm">Sin eliminar</span></div></div>
+            <div class="role-card"><div class="role-card-top"><div><div class="role-name">Gestor de Documentos</div><div class="role-desc">Control y gestión documental</div></div><span class="badge b-warn">3 usuarios</span></div><div class="role-perms"><span class="perm perm-ok">Ver documentos</span><span class="perm perm-ok">Subir</span><span class="perm perm-ok">Editar</span><span class="perm">Sin auditorías</span></div></div>
+            <div class="role-card"><div class="role-card-top"><div><div class="role-name">Consultor</div><div class="role-desc">Solo lectura del sistema</div></div><span class="badge b-gray">8 usuarios</span></div><div class="role-perms"><span class="perm perm-ok">Ver documentos</span><span class="perm perm-ok">Descargar</span><span class="perm">Sin edición</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<!-- ══════════ CONFIGURACIÓN ══════════ -->
+  <main class="page" id="p-config">
+    <div class="ph">
+      <div><h1 class="ph-title">Configuración del <em>Sistema</em></h1><p class="ph-sub">Personalización y ajustes del SGC Indusecc</p></div>
+      <div class="ph-actions"><button class="btn btn-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Guardar Cambios</button></div>
+    </div>
+    <div class="mg-3">
+      <!-- Col 1: General -->
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-ink"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></div><div><div class="card-title">Información de la Organización</div></div></div></div>
+          <div style="padding:1.2rem;display:flex;flex-direction:column;gap:1rem">
+            <div class="form-group"><label class="lbl">Razón Social</label><input class="finput" value="Indusecc S.A. de C.V."></div>
+            <div class="form-group"><label class="lbl">Norma de Referencia</label><input class="finput" value="ISO 9001:2015"></div>
+            <div class="form-group"><label class="lbl">Número de Certificación</label><input class="finput" value="BV-ISO-2025-0142"></div>
+            <div class="form-group"><label class="lbl">Organismo Certificador</label><input class="finput" value="Bureau Veritas"></div>
+            <div class="form-group"><label class="lbl">Vigencia del Certificado</label><input class="finput" type="date" value="2028-01-15"></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div><div><div class="card-title">Notificaciones</div></div></div></div>
+          <div style="padding:1rem 1.3rem">
+            <div class="toggle-wrap"><div><div class="toggle-label">Alertas de vencimiento</div><div class="toggle-sub">Notificar 30 días antes del vencimiento</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-wrap"><div><div class="toggle-label">Correo de auditorías</div><div class="toggle-sub">Avisos de auditorías programadas</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-wrap"><div><div class="toggle-label">No conformidades abiertas</div><div class="toggle-sub">Recordatorio semanal de NC activas</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-wrap"><div><div class="toggle-label">Nuevos documentos</div><div class="toggle-sub">Notificar al equipo sobre nuevas subidas</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+      </div>
+      <!-- Col 2: Documentos -->
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg></div><div><div class="card-title">Control Documental</div></div></div></div>
+          <div style="padding:1.2rem;display:flex;flex-direction:column;gap:1rem">
+            <div class="form-group"><label class="lbl">Prefijo para Procedimientos</label><input class="finput" value="PR-"></div>
+            <div class="form-group"><label class="lbl">Prefijo para Manuales</label><input class="finput" value="MA-"></div>
+            <div class="form-group"><label class="lbl">Prefijo para Formatos</label><input class="finput" value="FO-"></div>
+            <div class="form-group"><label class="lbl">Días de alerta antes de vencimiento</label><select class="fselect"><option>30 días</option><option>60 días</option><option>90 días</option></select></div>
+            <div class="form-group"><label class="lbl">Aprobación requerida por</label><select class="fselect"><option>Gerente de Calidad</option><option>Director General</option><option>Ambos</option></select></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-ink"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div><div><div class="card-title">Seguridad</div></div></div></div>
+          <div style="padding:1rem 1.3rem">
+            <div class="toggle-wrap"><div><div class="toggle-label">Autenticación de dos factores</div><div class="toggle-sub">Requerir 2FA para todos los usuarios</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+            <div class="toggle-wrap"><div><div class="toggle-label">Bloqueo por inactividad</div><div class="toggle-sub">Cerrar sesión tras 30 minutos</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-wrap"><div><div class="toggle-label">Log de acciones</div><div class="toggle-sub">Registrar todas las acciones del sistema</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+      </div>
+      <!-- Col 3: Integraciones -->
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg></div><div><div class="card-title">Integraciones</div></div></div></div>
+          <div style="padding:.8rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:6px;border:1px solid var(--border);margin-bottom:.6rem;background:var(--surface)">
+              <div style="display:flex;align-items:center;gap:9px"><div style="width:34px;height:34px;background:#EA4335;border-radius:6px;display:flex;align-items:center;justify-content:center"><svg fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2" width="18"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div><div><div style="font-size:.82rem;font-weight:600">Gmail</div><div style="font-size:.68rem;color:var(--ash)">Notificaciones por correo</div></div></div><span class="badge b-ok">Activo</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:6px;border:1px solid var(--border);margin-bottom:.6rem;background:var(--surface)">
+              <div style="display:flex;align-items:center;gap:9px"><div style="width:34px;height:34px;background:#0078D4;border-radius:6px;display:flex;align-items:center;justify-content:center"><svg fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2" width="18"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><div><div style="font-size:.82rem;font-weight:600">SharePoint</div><div style="font-size:.68rem;color:var(--ash)">Repositorio de documentos</div></div></div><span class="badge b-gray">Desconectado</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface)">
+              <div style="display:flex;align-items:center;gap:9px"><div style="width:34px;height:34px;background:#2EB67D;border-radius:6px;display:flex;align-items:center;justify-content:center"><svg fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2" width="18"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg></div><div><div style="font-size:.82rem;font-weight:600">Slack</div><div style="font-size:.68rem;color:var(--ash)">Alertas de equipo</div></div></div><span class="badge b-ok">Activo</span>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-ink"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg></div><div><div class="card-title">Respaldo y Datos</div></div></div></div>
+          <div style="padding:1rem 1.3rem">
+            <div class="toggle-wrap"><div><div class="toggle-label">Respaldo automático</div><div class="toggle-sub">Diario a las 02:00 AM</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div style="padding:.8rem 0"><div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ash);margin-bottom:.5rem">Último respaldo</div><div style="font-size:.82rem;font-weight:600;color:var(--ok)">✓ Hoy, 02:00 AM — 248 MB</div></div>
+            <button class="btn btn-out" style="width:100%;justify-content:center"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Descargar Respaldo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<!-- ══════════ REPORTES ══════════ -->
+  <main class="page" id="p-reportes">
+    <div class="ph">
+      <div><h1 class="ph-title">Reportes <em>y Análisis</em></h1><p class="ph-sub">Indicadores clave del Sistema de Gestión de Calidad</p></div>
+      <div class="ph-actions">
+        <button class="btn btn-out"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Exportar PDF</button>
+        <button class="btn btn-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Generar Reporte</button>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sc sc-ok"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg></div><span class="trend trend-up">↑ +3%</span></div><div class="sc-num">96%</div><div class="sc-lbl">Cumplimiento SGC</div><div class="sc-bar"><div class="sc-bar-f" style="width:96%"></div></div></div>
+      <div class="sc sc-gold"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><span class="trend trend-up">↑ 87%</span></div><div class="sc-num">142</div><div class="sc-lbl">Docs. Vigentes</div><div class="sc-bar"><div class="sc-bar-f" style="width:87%"></div></div></div>
+      <div class="sc sc-blue"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div><span class="trend trend-up">5 de 5</span></div><div class="sc-num">5</div><div class="sc-lbl">Auditorías 2026</div><div class="sc-bar"><div class="sc-bar-f" style="width:20%"></div></div></div>
+      <div class="sc sc-warn"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div><span class="trend trend-dn">Abiertas</span></div><div class="sc-num">7</div><div class="sc-lbl">NC Activas</div><div class="sc-bar"><div class="sc-bar-f" style="width:35%"></div></div></div>
+    </div>
+    <div class="mg">
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div><div><div class="card-title">Indicadores de Cumplimiento por Cláusula ISO</div></div></div></div>
+          <div style="padding:1.3rem;display:flex;flex-direction:column;gap:1rem">
+            <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem;font-weight:500"><span>Cl. 4 — Contexto de la Organización</span><span style="color:var(--ok);font-weight:700">98%</span></div><div class="prog-wrap" style="height:8px"><div class="prog-fill" style="width:98%;background:#16A34A"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem;font-weight:500"><span>Cl. 5 — Liderazgo</span><span style="color:var(--ok);font-weight:700">95%</span></div><div class="prog-wrap" style="height:8px"><div class="prog-fill" style="width:95%;background:#16A34A"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem;font-weight:500"><span>Cl. 6 — Planificación</span><span style="color:var(--gold-d);font-weight:700">88%</span></div><div class="prog-wrap" style="height:8px"><div class="prog-fill" style="width:88%;background:var(--gold)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem;font-weight:500"><span>Cl. 7 — Apoyo</span><span style="color:var(--gold-d);font-weight:700">91%</span></div><div class="prog-wrap" style="height:8px"><div class="prog-fill" style="width:91%;background:var(--gold)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem;font-weight:500"><span>Cl. 8 — Operación</span><span style="color:var(--warn);font-weight:700">79%</span></div><div class="prog-wrap" style="height:8px"><div class="prog-fill" style="width:79%;background:#F59E0B"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem;font-weight:500"><span>Cl. 9 — Evaluación del Desempeño</span><span style="color:var(--gold-d);font-weight:700">93%</span></div><div class="prog-wrap" style="height:8px"><div class="prog-fill" style="width:93%;background:var(--gold)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem;font-weight:500"><span>Cl. 10 — Mejora</span><span style="color:var(--warn);font-weight:700">82%</span></div><div class="prog-wrap" style="height:8px"><div class="prog-fill" style="width:82%;background:#F59E0B"></div></div></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="card-title">Histórico de No Conformidades</div></div></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Período</th><th>NC Abiertas</th><th>NC Cerradas</th><th>Eficacia</th></tr></thead><tbody>
+            <tr><td>Q1 2026</td><td style="font-weight:700;color:var(--warn)">7</td><td style="font-weight:700;color:var(--ok)">0</td><td><span class="badge b-gray">En curso</span></td></tr>
+            <tr><td>Q4 2025</td><td style="font-weight:700;color:var(--ash)">3</td><td style="font-weight:700;color:var(--ok)">3</td><td><span class="badge b-ok">100%</span></td></tr>
+            <tr><td>Q3 2025</td><td style="font-weight:700;color:var(--ash)">5</td><td style="font-weight:700;color:var(--ok)">4</td><td><span class="badge b-warn">80%</span></td></tr>
+            <tr><td>Q2 2025</td><td style="font-weight:700;color:var(--ash)">2</td><td style="font-weight:700;color:var(--ok)">2</td><td><span class="badge b-ok">100%</span></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+      <div class="col-r">
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-ink"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><div><div class="card-title">Reportes Disponibles</div></div></div></div>
+          <div style="padding:.7rem;display:flex;flex-direction:column;gap:.5rem">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'"><div style="width:34px;height:34px;background:var(--err-bg);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--err);flex-shrink:0"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="17"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><div style="flex:1"><div style="font-size:.82rem;font-weight:600">Reporte de Auditoría</div><div style="font-size:.69rem;color:var(--ash)">Estado completo de auditorías</div></div><svg fill="none" viewBox="0 0 24 24" stroke="var(--ash-l)" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'"><div style="width:34px;height:34px;background:rgba(201,168,76,.1);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--gold-d);flex-shrink:0"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="17"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg></div><div style="flex:1"><div style="font-size:.82rem;font-weight:600">Estado Documental</div><div style="font-size:.69rem;color:var(--ash)">Todos los documentos y vigencias</div></div><svg fill="none" viewBox="0 0 24 24" stroke="var(--ash-l)" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'"><div style="width:34px;height:34px;background:var(--ok-bg);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--ok);flex-shrink:0"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="17"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><div style="flex:1"><div style="font-size:.82rem;font-weight:600">Acciones Correctivas</div><div style="font-size:.69rem;color:var(--ash)">Eficacia y seguimiento de ACPM</div></div><svg fill="none" viewBox="0 0 24 24" stroke="var(--ash-l)" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'"><div style="width:34px;height:34px;background:var(--blue-bg);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--blue);flex-shrink:0"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="17"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg></div><div style="flex:1"><div style="font-size:.82rem;font-weight:600">Informe de Dirección</div><div style="font-size:.69rem;color:var(--ash)">Revisión anual por la alta dirección</div></div><svg fill="none" viewBox="0 0 24 24" stroke="var(--ash-l)" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<!-- ══════════ MATRIZ DE RIESGOS ══════════ -->
+  <div class="page" id="p-riesgos">
+    <div class="ph">
+      <div><h1 class="ph-title">Matriz de <em>Riesgos</em></h1><p class="ph-sub">Identificación y gestión de riesgos del SGC — ISO 9001:2015 Cl. 6.1</p></div>
+      <div class="ph-actions">
+        <button class="btn btn-out" onclick="exportar('matriz de riesgos')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Exportar</button>
+        <button class="btn btn-red" onclick="openModal('modal-riesgo')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>Nuevo Riesgo</button>
+      </div>
+    </div>
+    <!-- KPIs -->
+    <div class="sg">
+      <div class="sc sc-red"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div><span class="trend trend-dn">Crítico</span></div><div class="sc-num">4</div><div class="sc-lbl">Riesgos Altos</div><div class="sc-bar"><div class="sc-bar-f" style="width:40%"></div></div></div>
+      <div class="sc sc-warn"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><span class="trend trend-n">Medio</span></div><div class="sc-num">9</div><div class="sc-lbl">Riesgos Medios</div><div class="sc-bar"><div class="sc-bar-f" style="width:50%"></div></div></div>
+      <div class="sc sc-ok"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><span class="trend trend-up">Control</span></div><div class="sc-num">7</div><div class="sc-lbl">Riesgos Bajos</div><div class="sc-bar"><div class="sc-bar-f" style="width:70%"></div></div></div>
+      <div class="sc sc-gold"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><span class="trend trend-up">↑ 3%</span></div><div class="sc-num">78%</div><div class="sc-lbl">Riesgos con Control</div><div class="sc-bar"><div class="sc-bar-f" style="width:78%"></div></div></div>
+    </div>
+    <div class="mg">
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <!-- Mapa de calor visual -->
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg></div><div><div class="card-title">Mapa de Calor de Riesgos</div><div class="card-sub">Probabilidad vs. Impacto</div></div></div></div>
+          <div style="padding:1.4rem">
+            <!-- Heat map: rows = Probabilidad (Alta→Baja), cols = Impacto (Bajo→Alto) -->
+            <div style="display:flex;gap:8px;align-items:stretch">
+              <!-- Y-axis label -->
+              <div style="display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ash);padding:0 4px">PROBABILIDAD</div>
+              <!-- Grid + X-axis -->
+              <div style="flex:1">
+                <div style="display:grid;grid-template-columns:48px 1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:6px;margin-bottom:6px">
+                  <!-- Row: Alta -->
+                  <div style="display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:.68rem;font-weight:700;color:var(--ash)">Alta</div>
+                  <div style="background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.35);border-radius:6px;padding:12px 8px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--warn);margin-bottom:3px">MEDIO</div><div style="font-size:1.1rem;font-weight:900;color:var(--warn)">3</div></div>
+                  <div style="background:rgba(155,28,28,.14);border:1px solid rgba(155,28,28,.3);border-radius:6px;padding:12px 8px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--err);margin-bottom:3px">ALTO</div><div style="font-size:1.1rem;font-weight:900;color:var(--err)">1</div></div>
+                  <div style="background:rgba(155,28,28,.26);border:2px solid rgba(155,28,28,.55);border-radius:6px;padding:12px 8px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--err);margin-bottom:3px">CRÍTICO</div><div style="font-size:1.1rem;font-weight:900;color:var(--err)">2</div></div>
+                  <!-- Row: Media -->
+                  <div style="display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:.68rem;font-weight:700;color:var(--ash)">Media</div>
+                  <div style="background:rgba(27,107,58,.08);border:1px solid rgba(27,107,58,.18);border-radius:6px;padding:12px 8px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--ok);margin-bottom:3px">BAJO</div><div style="font-size:1.1rem;font-weight:900;color:var(--ok)">2</div></div>
+                  <div style="background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.35);border-radius:6px;padding:12px 8px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--warn);margin-bottom:3px">MEDIO</div><div style="font-size:1.1rem;font-weight:900;color:var(--warn)">4</div></div>
+                  <div style="background:rgba(155,28,28,.12);border:1px solid rgba(155,28,28,.25);border-radius:6px;padding:12px 8px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--err);margin-bottom:3px">ALTO</div><div style="font-size:1.1rem;font-weight:900;color:var(--err)">1</div></div>
+                  <!-- Row: Baja -->
+                  <div style="display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:.68rem;font-weight:700;color:var(--ash)">Baja</div>
+                  <div style="background:rgba(27,107,58,.06);border:1px solid rgba(27,107,58,.12);border-radius:6px;padding:12px 8px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--ok);margin-bottom:3px">BAJO</div><div style="font-size:1.1rem;font-weight:900;color:var(--ok)">3</div></div>
+                  <div style="background:rgba(27,107,58,.06);border:1px solid rgba(27,107,58,.12);border-radius:6px;padding:12px 8px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--ok);margin-bottom:3px">BAJO</div><div style="font-size:1.1rem;font-weight:900;color:var(--ok)">2</div></div>
+                  <div style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.22);border-radius:6px;padding:12px 8px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--warn);margin-bottom:3px">MEDIO</div><div style="font-size:1.1rem;font-weight:900;color:var(--warn)">2</div></div>
+                </div>
+                <!-- X-axis labels -->
+                <div style="display:grid;grid-template-columns:48px 1fr 1fr 1fr;gap:6px">
+                  <div></div>
+                  <div style="font-size:.65rem;font-weight:700;color:var(--ash);text-align:center;text-transform:uppercase;letter-spacing:.08em">Bajo</div>
+                  <div style="font-size:.65rem;font-weight:700;color:var(--ash);text-align:center;text-transform:uppercase;letter-spacing:.08em">Medio</div>
+                  <div style="font-size:.65rem;font-weight:700;color:var(--ash);text-align:center;text-transform:uppercase;letter-spacing:.08em">Alto</div>
+                </div>
+                <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ash);text-align:center;margin-top:.4rem">IMPACTO</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Tabla de riesgos -->
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div><div><div class="card-title">Registro de Riesgos</div><div class="card-sub">Todos los riesgos identificados</div></div></div><div style="display:flex;gap:.4rem"><button class="filter-tab active" onclick="setFilter(this)" style="font-size:.72rem;padding:5px 10px">Todos</button><button class="filter-tab" onclick="setFilter(this)" style="font-size:.72rem;padding:5px 10px">Críticos</button><button class="filter-tab" onclick="setFilter(this)" style="font-size:.72rem;padding:5px 10px">Altos</button><button class="filter-tab" onclick="setFilter(this)" style="font-size:.72rem;padding:5px 10px">Medios</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Riesgo</th><th>Proceso</th><th>Prob.</th><th>Impacto</th><th>Nivel</th><th>Control</th><th>Responsable</th><th></th></tr></thead><tbody>
+            <tr><td style="font-weight:700;color:var(--err);font-size:.78rem">R-001</td><td style="font-size:.82rem;font-weight:500;max-width:200px">Pérdida de documentos críticos por fallo del sistema</td><td style="font-size:.78rem;color:var(--ash)">Gestión Documental</td><td><span style="font-weight:700;color:var(--warn)">Alta</span></td><td><span style="font-weight:700;color:var(--err)">Alto</span></td><td><span class="badge b-err">Crítico</span></td><td style="font-size:.78rem">Respaldo diario</td><td style="font-size:.78rem">A. García</td><td><div style="display:flex;gap:.3rem"><button class="ibtn" onclick="toast('Riesgo R-001','n')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></td></tr>
+            <tr><td style="font-weight:700;color:var(--err);font-size:.78rem">R-002</td><td style="font-size:.82rem;font-weight:500;max-width:200px">Incumplimiento de requisitos del cliente por comunicación deficiente</td><td style="font-size:.78rem;color:var(--ash)">Ventas / Producción</td><td><span style="font-weight:700;color:var(--warn)">Alta</span></td><td><span style="font-weight:700;color:var(--warn)">Medio</span></td><td><span class="badge b-warn">Alto</span></td><td style="font-size:.78rem">Revisión de pedidos</td><td style="font-size:.78rem">L. García</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></td></tr>
+            <tr><td style="font-weight:700;color:var(--warn);font-size:.78rem">R-003</td><td style="font-size:.82rem;font-weight:500;max-width:200px">Rotación de personal clave en área de calidad</td><td style="font-size:.78rem;color:var(--ash)">Recursos Humanos</td><td><span style="font-weight:700;color:var(--warn)">Media</span></td><td><span style="font-weight:700;color:var(--warn)">Medio</span></td><td><span class="badge b-warn">Medio</span></td><td style="font-size:.78rem">Plan de sucesión</td><td style="font-size:.78rem">C. Pérez</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></td></tr>
+            <tr><td style="font-weight:700;color:var(--warn);font-size:.78rem">R-004</td><td style="font-size:.82rem;font-weight:500;max-width:200px">Proveedores críticos con calidad inconsistente</td><td style="font-size:.78rem;color:var(--ash)">Compras</td><td><span style="font-weight:700;color:var(--warn)">Media</span></td><td><span style="font-weight:700;color:var(--warn)">Medio</span></td><td><span class="badge b-warn">Medio</span></td><td style="font-size:.78rem">Evaluación semestral</td><td style="font-size:.78rem">R. Torres</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></td></tr>
+            <tr><td style="font-weight:700;color:var(--ok);font-size:.78rem">R-005</td><td style="font-size:.82rem;font-weight:500;max-width:200px">Cambios normativos no detectados a tiempo</td><td style="font-size:.78rem;color:var(--ash)">Sistema de Gestión</td><td><span style="font-weight:700;color:var(--ash)">Baja</span></td><td><span style="font-weight:700;color:var(--warn)">Medio</span></td><td><span class="badge b-gray">Bajo</span></td><td style="font-size:.78rem">Suscripción normativa</td><td style="font-size:.78rem">A. García</td><td><div style="display:flex;gap:.3rem"><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button><button class="ibtn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button></div></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+      <!-- Right col -->
+      <div class="col-r">
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div><div><div class="card-title">Distribución por Área</div></div></div></div>
+          <div style="padding:1rem">
+            <div style="margin-bottom:.85rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span>Gestión Documental</span><span style="font-weight:700;color:var(--err)">3</span></div><div class="prog-wrap"><div class="prog-fill" style="width:75%;background:var(--red)"></div></div></div>
+            <div style="margin-bottom:.85rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span>Compras / Proveedores</span><span style="font-weight:700;color:var(--warn)">4</span></div><div class="prog-wrap"><div class="prog-fill" style="width:55%;background:#F59E0B"></div></div></div>
+            <div style="margin-bottom:.85rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span>Recursos Humanos</span><span style="font-weight:700;color:var(--warn)">3</span></div><div class="prog-wrap"><div class="prog-fill" style="width:45%;background:#F59E0B"></div></div></div>
+            <div style="margin-bottom:.85rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span>Producción / Operación</span><span style="font-weight:700;color:var(--gold-d)">5</span></div><div class="prog-wrap"><div class="prog-fill" style="width:60%;background:var(--gold)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span>Sistema de Gestión</span><span style="font-weight:700;color:var(--ok)">2</span></div><div class="prog-wrap"><div class="prog-fill" style="width:25%;background:#16A34A"></div></div></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div><div><div class="card-title">Controles Activos</div><div class="card-sub">Medidas de mitigación vigentes</div></div></div></div>
+          <div class="al-list">
+            <div class="al al-ok"><div class="al-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><div><div class="al-ttl">Respaldo automático diario</div><div class="al-sub">Mitiga pérdida documental — R-001</div></div></div>
+            <div class="al al-ok"><div class="al-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><div><div class="al-ttl">Revisión de pedidos en 2 fases</div><div class="al-sub">Reduce errores de comunicación — R-002</div></div></div>
+            <div class="al al-warn"><div class="al-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="al-ttl">Plan de sucesión en desarrollo</div><div class="al-sub">En proceso de implementación — R-003</div></div></div>
+            <div class="al al-blue"><div class="al-ico"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div><div><div class="al-ttl">Evaluación semestral de proveedores</div><div class="al-sub">Activo · Próxima: Jun 2026 — R-004</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end p-riesgos -->
+</div><!-- end layout -->
+
+<!-- ═══════════ MODALS ═══════════ -->
+<!-- Upload Doc Modal -->
+<div class="modal-bg" id="modal-upload" onclick="closeModal(event,'modal-upload')">
+  <div class="modal"><div class="modal-hd"><span class="modal-ttl">Nuevo Documento</span><button class="modal-close" onclick="closeModal(null,'modal-upload')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+  <div class="modal-body"><div class="form-grid"><div class="form-group"><label class="lbl">Código del Documento</label><input class="finput" placeholder="Ej: PR-CAL-001"></div><div class="form-group"><label class="lbl">Tipo</label><select class="fselect"><option>Procedimiento</option><option>Manual</option><option>Formato</option><option>Instructivo</option></select></div><div class="form-group full"><label class="lbl">Nombre del Documento</label><input class="finput" placeholder="Nombre completo del documento"></div><div class="form-group"><label class="lbl">Versión</label><input class="finput" placeholder="v.01"></div><div class="form-group"><label class="lbl">Responsable</label><select class="fselect"><option>A. García</option><option>L. García</option><option>M. López</option></select></div><div class="form-group"><label class="lbl">Fecha de Vigencia</label><input class="finput" type="date"></div><div class="form-group"><label class="lbl">Área</label><select class="fselect"><option>Calidad</option><option>Producción</option><option>Compras</option><option>RRHH</option></select></div><div class="form-group full"><label class="lbl">Archivo</label><input class="finput" type="file" accept=".pdf,.docx,.xlsx"></div><div class="form-group full"><label class="lbl">Descripción / Alcance</label><textarea class="ftextarea" placeholder="Breve descripción del alcance del documento…"></textarea></div></div></div>
+  <div class="modal-footer"><button class="btn btn-out" onclick="closeModal(null,'modal-upload')">Cancelar</button><button class="btn btn-red">Subir Documento</button></div></div>
+</div>
+
+<!-- Auditoría Modal -->
+<div class="modal-bg" id="modal-auditoria" onclick="closeModal(event,'modal-auditoria')">
+  <div class="modal"><div class="modal-hd"><span class="modal-ttl">Nueva Auditoría</span><button class="modal-close" onclick="closeModal(null,'modal-auditoria')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+  <div class="modal-body"><div class="form-grid"><div class="form-group"><label class="lbl">Código</label><input class="finput" placeholder="AI-2026-Q2"></div><div class="form-group"><label class="lbl">Tipo</label><select class="fselect"><option>Interna</option><option>Externa</option></select></div><div class="form-group full"><label class="lbl">Nombre de la Auditoría</label><input class="finput" placeholder="Ej: Auditoría Interna Q2 2026"></div><div class="form-group"><label class="lbl">Fecha Programada</label><input class="finput" type="date"></div><div class="form-group"><label class="lbl">Auditor Líder</label><select class="fselect"><option>L. García</option><option>A. García</option><option>Externo</option></select></div><div class="form-group full"><label class="lbl">Áreas a Auditar</label><input class="finput" placeholder="Ej: Calidad, Producción, Compras"></div><div class="form-group full"><label class="lbl">Alcance / Objetivo</label><textarea class="ftextarea" placeholder="Describir el objetivo y alcance de la auditoría…"></textarea></div></div></div>
+  <div class="modal-footer"><button class="btn btn-out" onclick="closeModal(null,'modal-auditoria')">Cancelar</button><button class="btn btn-red">Programar Auditoría</button></div></div>
+</div>
+
+<!-- Acción Correctiva Modal -->
+<div class="modal-bg" id="modal-accion" onclick="closeModal(event,'modal-accion')">
+  <div class="modal"><div class="modal-hd"><span class="modal-ttl">Nueva Acción de Mejora</span><button class="modal-close" onclick="closeModal(null,'modal-accion')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+  <div class="modal-body"><div class="form-grid"><div class="form-group"><label class="lbl">Código</label><input class="finput" placeholder="AC-2026-XXX"></div><div class="form-group"><label class="lbl">Tipo</label><select class="fselect"><option>Correctiva</option><option>Preventiva</option><option>Oportunidad de Mejora</option></select></div><div class="form-group full"><label class="lbl">Descripción de la Acción</label><textarea class="ftextarea" placeholder="Describir la acción a implementar…"></textarea></div><div class="form-group"><label class="lbl">Origen</label><select class="fselect"><option>Auditoría Interna</option><option>NC Detectada</option><option>Revisión por Dirección</option><option>Cliente</option></select></div><div class="form-group"><label class="lbl">Responsable</label><select class="fselect"><option>A. García</option><option>M. López</option><option>R. Torres</option></select></div><div class="form-group"><label class="lbl">Fecha Límite</label><input class="finput" type="date"></div><div class="form-group"><label class="lbl">Área</label><select class="fselect"><option>Calidad</option><option>Producción</option><option>Compras</option><option>RRHH</option></select></div></div></div>
+  <div class="modal-footer"><button class="btn btn-out" onclick="closeModal(null,'modal-accion')">Cancelar</button><button class="btn btn-red">Registrar Acción</button></div></div>
+</div>
+
+<!-- Usuario Modal -->
+<div class="modal-bg" id="modal-usuario" onclick="closeModal(event,'modal-usuario')">
+  <div class="modal"><div class="modal-hd"><span class="modal-ttl">Nuevo Usuario</span><button class="modal-close" onclick="closeModal(null,'modal-usuario')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+  <div class="modal-body"><div class="form-grid"><div class="form-group"><label class="lbl">Nombre</label><input class="finput" placeholder="Nombre completo"></div><div class="form-group"><label class="lbl">Apellido</label><input class="finput" placeholder="Apellido(s)"></div><div class="form-group full"><label class="lbl">Correo Electrónico</label><input class="finput" type="email" placeholder="correo@indusecc.com"></div><div class="form-group"><label class="lbl">Rol</label><select class="fselect"><option>Consultor</option><option>Gestor de Documentos</option><option>Auditor</option><option>Administrador</option></select></div><div class="form-group"><label class="lbl">Área / Departamento</label><select class="fselect"><option>Calidad</option><option>Producción</option><option>Compras</option><option>RRHH</option><option>Dirección</option></select></div></div></div>
+  <div class="modal-footer"><button class="btn btn-out" onclick="closeModal(null,'modal-usuario')">Cancelar</button><button class="btn btn-red">Crear Usuario</button></div></div>
+</div>
+
+<!-- Rol Modal -->
+<div class="modal-bg" id="modal-rol" onclick="closeModal(event,'modal-rol')">
+  <div class="modal"><div class="modal-hd"><span class="modal-ttl">Nuevo Rol</span><button class="modal-close" onclick="closeModal(null,'modal-rol')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+  <div class="modal-body"><div class="form-grid"><div class="form-group full"><label class="lbl">Nombre del Rol</label><input class="finput" placeholder="Ej: Coordinador de Calidad"></div><div class="form-group full"><label class="lbl">Descripción</label><textarea class="ftextarea" placeholder="Descripción del rol y sus responsabilidades…" style="min-height:70px"></textarea></div></div><div style="margin-top:1rem"><div style="font-size:.73rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ash);margin-bottom:.8rem">Permisos</div>
+    <div class="toggle-wrap"><div><div class="toggle-label">Ver documentos</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+    <div class="toggle-wrap"><div><div class="toggle-label">Subir documentos</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+    <div class="toggle-wrap"><div><div class="toggle-label">Editar documentos</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+    <div class="toggle-wrap"><div><div class="toggle-label">Gestionar auditorías</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+    <div class="toggle-wrap"><div><div class="toggle-label">Administrar usuarios</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-out" onclick="closeModal(null,'modal-rol')">Cancelar</button><button class="btn btn-red">Crear Rol</button></div></div>
+</div>
+
+<!-- Riesgo Modal -->
+<div class="modal-bg" id="modal-riesgo" onclick="closeModal(event,'modal-riesgo')">
+  <div class="modal"><div class="modal-hd"><span class="modal-ttl">Nuevo Riesgo / Oportunidad</span><button class="modal-close" onclick="closeModal(null,'modal-riesgo')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group"><label class="lbl">ID del Riesgo</label><input class="finput" placeholder="R-XXX"></div>
+    <div class="form-group"><label class="lbl">Tipo</label><select class="fselect"><option>Riesgo</option><option>Oportunidad</option></select></div>
+    <div class="form-group full"><label class="lbl">Descripción del Riesgo</label><textarea class="ftextarea" placeholder="Describe el riesgo o amenaza identificada…" style="min-height:70px"></textarea></div>
+    <div class="form-group"><label class="lbl">Proceso / Área</label><select class="fselect"><option>Gestión Documental</option><option>Producción</option><option>Compras</option><option>RRHH</option><option>Ventas</option><option>Sistema de Gestión</option></select></div>
+    <div class="form-group"><label class="lbl">Responsable</label><select class="fselect"><option>A. García</option><option>L. García</option><option>M. López</option><option>R. Torres</option></select></div>
+    <div class="form-group"><label class="lbl">Probabilidad</label><select class="fselect"><option>Baja (1)</option><option>Media (2)</option><option>Alta (3)</option></select></div>
+    <div class="form-group"><label class="lbl">Impacto</label><select class="fselect"><option>Bajo (1)</option><option>Medio (2)</option><option>Alto (3)</option></select></div>
+    <div class="form-group full"><label class="lbl">Medida de Control / Mitigación</label><textarea class="ftextarea" placeholder="Describe cómo se controla o mitiga este riesgo…" style="min-height:60px"></textarea></div>
+    <div class="form-group"><label class="lbl">Fecha de Revisión</label><input class="finput" type="date"></div>
+    <div class="form-group"><label class="lbl">Estado</label><select class="fselect"><option>Identificado</option><option>En tratamiento</option><option>Mitigado</option><option>Aceptado</option></select></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-out" onclick="closeModal(null,'modal-riesgo')">Cancelar</button><button class="btn btn-red" onclick="saveForm('modal-riesgo','Riesgo registrado correctamente')">Registrar Riesgo</button></div></div>
+</div>
+
+<!-- NC Cierre Modal -->
+<div class="modal-bg" id="modal-nc-cierre" onclick="closeModal(event,'modal-nc-cierre')">
+  <div class="modal"><div class="modal-hd"><span class="modal-ttl">Cerrar No Conformidad</span><button class="modal-close" onclick="closeModal(null,'modal-nc-cierre')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+  <div class="modal-body"><div style="background:var(--ok-bg);border:1px solid rgba(27,107,58,.2);border-radius:7px;padding:1rem;margin-bottom:1.2rem"><div style="font-size:.8rem;font-weight:600;color:var(--ok);margin-bottom:.2rem">✓ Verificación de Eficacia</div><div style="font-size:.75rem;color:var(--ash)">Completa los campos para confirmar el cierre de la no conformidad.</div></div>
+  <div class="form-grid">
+    <div class="form-group full"><label class="lbl">Evidencia de Cierre</label><textarea class="ftextarea" placeholder="Describe la evidencia que demuestra que la NC fue resuelta…" style="min-height:80px"></textarea></div>
+    <div class="form-group"><label class="lbl">Fecha Real de Cierre</label><input class="finput" type="date"></div>
+    <div class="form-group"><label class="lbl">Verificado por</label><select class="fselect"><option>A. García</option><option>L. García</option></select></div>
+    <div class="form-group full"><label class="lbl">Resultado de la Evaluación de Eficacia</label><select class="fselect"><option>Eficaz — La NC no recurrirá</option><option>Parcialmente eficaz — Requiere monitoreo</option><option>No eficaz — Reabrir NC</option></select></div>
+    <div class="form-group full"><label class="lbl">Adjuntar Evidencia (archivo)</label><input class="finput" type="file" accept=".pdf,.docx,.jpg,.png"></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-out" onclick="closeModal(null,'modal-nc-cierre')">Cancelar</button><button class="btn btn-red" onclick="saveForm('modal-nc-cierre','No conformidad cerrada exitosamente')">Confirmar Cierre</button></div></div>
+</div>
+
+<!-- ═══════════════════════ PERFIL MODAL ═══════════════════════ -->
+<div class="modal-bg" id="modal-perfil" onclick="closeModal(event,'modal-perfil')">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-hd">
+      <span class="modal-ttl">Mi Perfil</span>
+      <button class="modal-close" onclick="closeModal(null,'modal-perfil')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <!-- Profile header -->
+      <div style="background:linear-gradient(135deg,var(--red-k),var(--red-d));padding:2rem 1.8rem;display:flex;align-items:center;gap:1.3rem">
+        <div id="profile-avatar-lg" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--red-d);border:3px solid rgba(201,168,76,0.3);flex-shrink:0">A</div>
+        <div>
+          <div id="profile-name-lg" style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--white);line-height:1.2">Ana García</div>
+          <div id="profile-role-lg" style="font-size:.78rem;color:var(--gold-l);margin-top:.3rem;font-weight:600">Administrador · Gestor de Calidad</div>
+          <div id="profile-email-lg" style="font-size:.75rem;color:rgba(255,255,255,0.5);margin-top:.2rem"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="543530393d3a143d3a3021273137377a373b39">[email&#160;protected]</a></div>
+        </div>
+        <div style="margin-left:auto">
+          <span id="profile-badge" class="badge b-err" style="font-size:.72rem">Administrador</span>
+        </div>
+      </div>
+      <!-- Stats bar -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border)">
+        <div style="padding:1rem;text-align:center;border-right:1px solid var(--border)">
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--ink)">142</div>
+          <div style="font-size:.7rem;color:var(--ash);text-transform:uppercase;letter-spacing:.08em">Docs. Gestionados</div>
+        </div>
+        <div style="padding:1rem;text-align:center;border-right:1px solid var(--border)">
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--ink)">18</div>
+          <div style="font-size:.7rem;color:var(--ash);text-transform:uppercase;letter-spacing:.08em">Acciones Abiertas</div>
+        </div>
+        <div style="padding:1rem;text-align:center">
+          <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--ok)">96%</div>
+          <div style="font-size:.7rem;color:var(--ash);text-transform:uppercase;letter-spacing:.08em">Cumplimiento</div>
+        </div>
+      </div>
+      <!-- Info -->
+      <div style="padding:1.4rem 1.8rem;display:flex;flex-direction:column;gap:1rem">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group"><label class="lbl">Nombre</label><input class="finput" id="pf-nombre" value="Ana García"></div>
+          <div class="form-group"><label class="lbl">Área / Departamento</label><input class="finput" id="pf-area" value="Calidad"></div>
+          <div class="form-group"><label class="lbl">Correo Electrónico</label><input class="finput" id="pf-email" value="admin@indusecc.com"></div>
+          <div class="form-group"><label class="lbl">Teléfono Ext.</label><input class="finput" id="pf-tel" placeholder="Ej. 1234"></div>
+        </div>
+        <!-- Change password -->
+        <div style="padding-top:.8rem;border-top:1px solid var(--border)">
+          <div style="font-size:.73rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ash);margin-bottom:.9rem">Cambiar Contraseña</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem">
+            <div class="form-group"><label class="lbl">Actual</label><input class="finput" type="password" placeholder="••••••••"></div>
+            <div class="form-group"><label class="lbl">Nueva</label><input class="finput" type="password" placeholder="••••••••"></div>
+            <div class="form-group"><label class="lbl">Confirmar</label><input class="finput" type="password" placeholder="••••••••"></div>
+          </div>
+        </div>
+        <!-- Logout -->
+        <div style="padding-top:.8rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <button onclick="logout()" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--err-bg);border:1px solid rgba(155,28,28,0.2);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;color:var(--err);cursor:pointer;transition:all .2s" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='var(--err-bg)'">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="15"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Cerrar Sesión
+          </button>
+          <div style="display:flex;gap:.6rem">
+            <button class="btn btn-out" onclick="closeModal(null,'modal-perfil')">Cancelar</button>
+            <button class="btn btn-red">Guardar Cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="fab" onclick="toast('Asistente virtual próximamente','n')" title="Asistente Virtual">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="22"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+</button>
+
+<script>
+// ══ app.js — Lógica principal SGC ══
+
+// ── Protección de ruta ─────────────────────────────────────
+function requireAuth(expectedType) {
+  const raw = sessionStorage.getItem('sgc_user');
+  if (!raw) { window.location.href = 'index.html'; return null; }
+  const user = JSON.parse(raw);
+  if (expectedType && user.type !== expectedType) {
+    window.location.href = user.type === 'admin' ? 'admin.html' : 'user.html';
+    return null;
+  }
+  return user;
+}
+
+function logout() {
+  sessionStorage.removeItem('sgc_user');
+  window.location.href = 'index.html';
+}
+
+// ── Poblar UI ─────────────────────────────────────────────
+function populateUserUI(user) {
+  setEl('sb-avatar-text', user.initials);
+  setEl('sb-uname',       user.name);
+  setEl('sb-urole',       user.role + ' · ' + user.subrole);
+  setEl('profile-avatar-lg', user.initials);
+  setEl('profile-name-lg',   user.name);
+  setEl('profile-role-lg',   user.role + ' · ' + user.subrole);
+  setEl('profile-email-lg',  user.email);
+  const badge = document.getElementById('profile-badge');
+  if (badge) { badge.textContent = user.role; badge.className = user.type === 'admin' ? 'badge b-err' : 'badge b-gray'; }
+  setVal('pf-nombre', user.name);
+  setVal('pf-email',  user.email);
+  // user panel (user.html only)
+  setEl('user-panel-avatar', user.initials);
+  setEl('user-panel-name',   user.name);
+  setEl('user-panel-role',   user.role + ' · ' + user.subrole);
+  setEl('user-panel-email',  user.email);
+  // topbar greeting
+  setEl('topbar-user-name', user.name.split(' ')[0]);
+}
+
+function setEl(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
+function setVal(id, val) { const el = document.getElementById(id); if (el) el.value = val; }
+
+// ── Navegación ─────────────────────────────────────────────
+const labels = {
+  dashboard:'Panel General', documentos:'Documentos ISO',
+  auditorias:'Auditorías', mejora:'Mejora Continua',
+  usuarios:'Usuarios y Roles', config:'Configuración', reportes:'Reportes',
+  mipanel:'Mi Panel', 'documentos-usuario':'Documentos ISO'
+};
+
+function nav(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('p-' + id);
+  if (page) page.classList.add('active');
+  document.querySelectorAll('.nav-i').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const bcEl = document.getElementById('bc-label');
+  if (bcEl) bcEl.textContent = labels[id] || id;
+  closeSidebar();
+  window.scrollTo(0, 0);
+}
+
+// ── Modales ────────────────────────────────────────────────
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.add('open'); document.body.style.overflow = 'hidden'; }
+}
+function closeModal(e, id) {
+  if (e && e.target !== e.currentTarget) return;
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove('open'); document.body.style.overflow = ''; }
+}
+
+// ── Sidebar móvil ──────────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('active');
+  document.body.style.overflow =
+    document.getElementById('overlay').classList.contains('active') ? 'hidden' : '';
+}
+function closeSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('overlay');
+  if (sb) sb.classList.remove('open');
+  if (ov) ov.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// ── Filtros ─────────────────────────────────────────────────
+function setFilter(btn) {
+  const wrap = btn.closest('.filters') || btn.closest('.card-hd');
+  if (wrap) wrap.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  toast('Filtro aplicado', 'n');
+}
+
+// ── Toast ──────────────────────────────────────────────────
+function toast(msg, type = 'n') {
+  let container = document.querySelector('.toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.className = 'toast-container';
+    document.body.appendChild(container);
+  }
+  const t = document.createElement('div');
+  const icons = { ok: '✓', err: '✗', warn: '⚠', n: '●' };
+  t.className = 'toast-item' + (type !== 'n' ? ' toast-' + type : '');
+  t.innerHTML = `<span>${icons[type] || '●'}</span><span>${msg}</span>`;
+  container.appendChild(t);
+  setTimeout(() => { t.classList.add('hiding'); setTimeout(() => t.remove(), 300); }, 2800);
+}
+
+// ── Guardar formulario (simulado) ──────────────────────────
+function saveForm(modalId, msg) {
+  closeModal(null, modalId);
+  toast(msg || 'Cambios guardados', 'ok');
+}
+
+// ── Ver detalle de documento (modal info) ─────────────────
+function verDocumento(codigo, nombre, tipo, version, estado, responsable) {
+  setEl('detail-codigo',      codigo);
+  setEl('detail-nombre',      nombre);
+  setEl('detail-tipo',        tipo);
+  setEl('detail-version',     version);
+  setEl('detail-estado',      estado);
+  setEl('detail-responsable', responsable);
+  openModal('modal-detalle-doc');
+}
+
+// ── Confirmar acción ───────────────────────────────────────
+let _confirmCb = null;
+function confirmAction(msg, cb) {
+  setEl('confirm-msg', msg);
+  _confirmCb = cb;
+  openModal('modal-confirm');
+}
+function doConfirm() {
+  closeModal(null, 'modal-confirm');
+  if (_confirmCb) { _confirmCb(); _confirmCb = null; }
+}
+
+// ── Búsqueda en tablas ─────────────────────────────────────
+function searchTable(inputEl, tableId) {
+  const q = inputEl.value.toLowerCase();
+  const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+  rows.forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ── Notificaciones (panel) ────────────────────────────────
+function toggleNotifPanel() {
+  const panel = document.getElementById('notif-panel');
+  if (!panel) return;
+  const isOpen = panel.style.display === 'block';
+  panel.style.display = isOpen ? 'none' : 'block';
+  if (!isOpen) {
+    const dot = document.querySelector('.tbtn .dot');
+    if (dot) dot.style.display = 'none';
+  }
+}
+
+// ── Paginación simulada ────────────────────────────────────
+function goPage(n) {
+  document.querySelectorAll('.pag-btn').forEach((b, i) => {
+    b.classList.toggle('btn-red', i === n - 1);
+    b.classList.toggle('btn-ghost', i !== n - 1);
+    if (i === n - 1) { b.style.color = 'var(--gold-l)'; b.style.borderColor = 'var(--red)'; }
+    else { b.style.color = ''; b.style.borderColor = ''; }
+  });
+  toast('Página ' + n, 'n');
+}
+
+// ── Exportar (simulado) ────────────────────────────────────
+function exportar(tipo) {
+  toast('Generando ' + (tipo || 'reporte') + '…', 'n');
+  setTimeout(() => toast('Listo para descargar', 'ok'), 1500);
+}
+
+// ── ESC cierra modales ─────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-bg.open').forEach(m => {
+      m.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+    const panel = document.getElementById('notif-panel');
+    if (panel) panel.style.display = 'none';
+  }
+});
+
+// Cerrar notif al hacer click fuera
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notif-panel');
+  const bell  = document.getElementById('notif-btn');
+  if (panel && !panel.contains(e.target) && bell && !bell.contains(e.target)) {
+    panel.style.display = 'none';
+  }
+});
+
+</script>
+<script>
+const _u = requireAuth('admin');
+if (_u) populateUserUI(_u);
+
+// Labels for nav (labels is a const in app.js — mutate it directly)
+Object.assign(labels, { riesgos:'Matriz de Riesgos' });
+
+function globalSearch(q) {
+  if (!q) return;
+  toast('Buscando: ' + q, 'n');
+}
+</script>
+</body>
+</html>

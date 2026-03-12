@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal — Indusecc</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --red:        #7B1E22;
+            --red-bright: #9B2429;
+            --red-mid:    #5C1518;
+            --red-deep:   #3D0E11;
+            --red-black:  #1E0608;
+            --gold:       #C9A84C;
+            --gold-light: #E8C97A;
+            --gold-dark:  #8B6914;
+            --white:      #FFFFFF;
+            --off-white:  #FBF9F7;
+            --ash:        #9E9590;
+            --ink:        #0D0D0D;
+        }
+
+        html, body {
+            min-height: 100%;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--red-black);
+        }
+
+        /* ══ LAYOUT ══════════════════════════════════ */
+        .shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ══ LEFT HERO ═══════════════════════════════ */
+        .hero {
+            position: relative;
+            flex: 1; /* Ocupa el espacio restante */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center; /* Centra el contenido horizontalmente */
+            padding: 5rem;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+
+        .hero__video {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            filter: brightness(0.2) saturate(0.7);
+            z-index: 0;
+        }
+        .hero__grade {
+            position: absolute; inset: 0; z-index: 1;
+            background:
+                linear-gradient(to top, var(--red-black) 0%, rgba(61,14,17,0.82) 40%, rgba(30,6,8,0.4) 100%),
+                linear-gradient(135deg, rgba(123,30,34,0.55) 0%, transparent 60%);
+        }
+        .hero__glow {
+            position: absolute; z-index: 2; bottom: -10%; left: -5%;
+            width: 55%; height: 55%;
+            background: radial-gradient(ellipse, rgba(201,168,76,0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero__grain {
+            position: absolute; inset: 0; z-index: 3; opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 256px;
+        }
+        .hero::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; z-index: 10;
+            background: linear-gradient(to bottom, transparent 0%, var(--red-bright) 30%, var(--gold) 70%, transparent 100%);
+        }
+        .hero__corner { position: absolute; z-index: 4; pointer-events: none; }
+        .hero__corner--tl { top: 2rem; left: 2rem; width: 32px; height: 32px; border-top: 1.5px solid rgba(201,168,76,0.5); border-left: 1.5px solid rgba(201,168,76,0.5); }
+        .hero__corner--br { bottom: 2rem; right: 2rem; width: 32px; height: 32px; border-bottom: 1.5px solid rgba(201,168,76,0.5); border-right: 1.5px solid rgba(201,168,76,0.5); }
+        .hero__monogram {
+            position: absolute; right: -1rem; top: 50%; transform: translateY(-52%);
+            font-family: 'Playfair Display', serif; font-size: clamp(14rem, 22vw, 28rem); font-weight: 900;
+            color: rgba(123,30,34,0.06); z-index: 2; pointer-events: none; user-select: none; line-height: 1;
+        }
+
+        .hero__content { 
+            position: relative; z-index: 5; 
+            max-width: 600px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Alinea el contenido al centro */
+            text-align: center;
+        }
+
+        .hero__logo {
+            margin-bottom: 2.5rem;
+            opacity: 0; animation: fadeUp 0.8s 0.1s ease forwards;
+        }
+        .hero__logo img { max-height: 60px; width: auto; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4)); }
+
+        .hero__title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.4rem, 4vw, 5rem); font-weight: 900;
+            line-height: 0.95; letter-spacing: -0.02em; color: var(--white);
+            margin-bottom: 1.5rem;
+            opacity: 0; animation: fadeUp 0.8s 0.3s ease forwards;
+        }
+        .hero__title em {
+            display: block; font-style: italic; font-weight: 400;
+            background: linear-gradient(100deg, var(--gold) 0%, var(--gold-light) 55%, var(--gold-dark) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .hero__sub {
+            font-size: 1rem; font-weight: 300; color: rgba(255,255,255,0.7);
+            line-height: 1.8; max-width: 480px; margin-bottom: 2.5rem;
+            opacity: 0; animation: fadeUp 0.8s 0.45s ease forwards;
+        }
+        .hero__sub strong { color: rgba(255,255,255,0.9); font-weight: 500; }
+
+        .hero__divider {
+            display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 2.5rem;
+            opacity: 0; animation: fadeUp 0.8s 0.6s ease forwards;
+            width: 100%;
+            max-width: 250px;
+        }
+        .hero__divider-red  { flex: 1; height: 2px; background: linear-gradient(to left, var(--red-bright), transparent); }
+        .hero__divider-dot  { width: 5px; height: 5px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
+        .hero__divider-gold { flex: 1; height: 1px; background: linear-gradient(to right, rgba(201,168,76,0.6), transparent); }
+
+        .hero__stats {
+            display: flex; justify-content: center;
+            opacity: 0; animation: fadeUp 0.8s 0.75s ease forwards;
+        }
+        .hero__stat { padding: 0 1.8rem 0 0; border-right: 1px solid rgba(201,168,76,0.2); }
+        .hero__stat:first-child { padding-left: 0; }
+        .hero__stat:last-child  { border-right: none; padding-right: 0; }
+        .hero__stat + .hero__stat { padding-left: 1.8rem; }
+        .stat__num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--gold-light); line-height: 1; margin-bottom: 0.35rem; }
+        .stat__label { font-size: 9px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); line-height: 1.5; }
+
+        /* ══ RIGHT PANEL ═════════════════════════════ */
+        .panel {
+            width: 45%; /* Aumentado para que los tamaños sean más parejos */
+            min-width: 420px;
+            max-width: 650px;
+            flex-shrink: 0;
+            background: var(--off-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 4rem;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-shadow: -40px 0 100px rgba(0,0,0,0.8), -1px 0 0 rgba(201,168,76,0.2);
+        }
+        .panel::-webkit-scrollbar { width: 4px; }
+        .panel::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 10px; }
+
+        .panel::before {
+            content: ''; position: absolute; inset: 0; z-index: 0; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .panel::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(to right, var(--red-deep), var(--red), var(--gold), var(--red), var(--red-deep));
+        }
+        .panel__glow {
+            position: absolute; top: -30%; left: 50%; transform: translateX(-50%);
+            width: 120%; height: 50%;
+            background: radial-gradient(ellipse, rgba(123,30,34,0.07) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+        .panel__inner {
+            position: relative; z-index: 1; width: 100%; max-width: 400px;
+            opacity: 0; animation: fadeIn 0.7s 0.5s ease forwards;
+        }
+
+        /* Panel eyebrow */
+        .panel__eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; }
+        .panel__eyebrow-dash { width: 22px; height: 1.5px; background: var(--gold); }
+        .panel__eyebrow-text { font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-dark); }
+
+        /* Heading */
+        .form-head h2 { font-family: 'Playfair Display', serif; font-size: 2.4rem; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; line-height: 1.05; }
+        .form-head h2 em { font-style: italic; font-weight: 400; color: var(--red); }
+        .form-head p { font-size: 0.85rem; color: var(--ash); margin-top: 0.5rem; line-height: 1.55; }
+
+        .rule { display: flex; align-items: center; gap: 8px; margin: 1.6rem 0 2rem; }
+        .rule__red  { width: 18px; height: 2px; background: var(--red); flex-shrink: 0; }
+        .rule__dot  { width: 4px; height: 4px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
+        .rule__gold { flex: 1; height: 1px; background: linear-gradient(to right, var(--gold), rgba(201,168,76,0.1)); }
+
+        /* Fields */
+        .field { margin-bottom: 1.4rem; }
+        .field__label { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ash); margin-bottom: 0.6rem; }
+        .field__meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+        .field__forgot { font-size: 11px; font-weight: 500; color: var(--red); text-decoration: none; transition: opacity 0.2s; }
+        .field__forgot:hover { opacity: 0.65; text-decoration: underline; }
+        .field__wrap { position: relative; }
+        
+        .field__icon { position: absolute; left: 0; top: 0; bottom: 0; width: 50px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2; }
+        .field__icon svg { width: 16px; height: 16px; color: #C0B8AF; transition: color 0.2s; }
+        
+        /* Modificación clave para evitar que el texto se encime sobre los íconos */
+        .field__input {
+            width: 100%;
+            padding: 15px 55px !important; /* Fuerza el espacio izquierdo y derecho a 55px */
+            text-indent: 0 !important; /* Previene ajustes indeseados del navegador */
+            box-sizing: border-box !important; /* Garantiza que el padding se calcule hacia adentro */
+            background: rgba(255,255,255,0.75);
+            border: 1px solid rgba(0,0,0,0.1);
+            border-bottom: 2px solid rgba(0,0,0,0.15);
+            border-radius: 4px;
+            font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+            color: var(--ink); outline: none; transition: all 0.25s; -webkit-appearance: none;
+        }
+        .field__input::placeholder { color: #C8C1B9; }
+        .field__input:focus { background: #fff; border-color: var(--red); border-bottom-color: var(--red-mid); box-shadow: 0 4px 18px rgba(123,30,34,0.1); }
+        .field__wrap:focus-within .field__icon svg { color: var(--red); }
+        
+        .field__toggle { position: absolute; right: 0; top: 0; bottom: 0; width: 50px; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; color: #C0B8AF; transition: color 0.2s; z-index: 2; }
+        .field__toggle:hover { color: var(--red); }
+        .field__toggle svg { width: 16px; height: 16px; }
+
+        /* Checkbox */
+        .remember { display: flex; align-items: center; gap: 10px; margin-bottom: 1.8rem; cursor: pointer; user-select: none; }
+        .remember input[type="checkbox"] { display: none; }
+        .remember__box { width: 17px; height: 17px; flex-shrink: 0; border: 1.5px solid rgba(0,0,0,0.18); border-radius: 3px; background: rgba(255,255,255,0.7); display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .remember input:checked ~ .remember__box { background: var(--red); border-color: var(--red); }
+        .remember__box svg { width: 10px; height: 10px; color: var(--gold-light); display: none; }
+        .remember input:checked ~ .remember__box svg { display: block; }
+        .remember__label { font-size: 0.85rem; color: var(--ash); }
+
+        /* Submit */
+        .btn {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            width: 100%; padding: 1.1rem 2rem; background: var(--red);
+            border: none; border-radius: 4px; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700;
+            letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-light);
+            position: relative; overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, var(--red-mid), var(--red-bright)); opacity: 0; transition: opacity 0.35s; }
+        .btn:hover::before { opacity: 1; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(123,30,34,0.45); }
+        .btn:active { transform: translateY(0); }
+        .btn::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(to right, var(--gold-dark), var(--gold-light), var(--gold-dark)); }
+        .btn span, .btn svg { position: relative; z-index: 1; }
+        .btn svg { width: 16px; height: 16px; transition: transform 0.3s; }
+        .btn:hover svg { transform: translateX(4px); }
+
+        /* Footer */
+        .form-footer { margin-top: 2rem; padding-top: 1.8rem; border-top: 1px solid rgba(0,0,0,0.07); text-align: center; }
+        .form-footer p { font-size: 0.8rem; color: var(--ash); margin-bottom: 1rem; }
+        .btn-outline {
+            display: flex; align-items: center; justify-content: center; gap: 9px;
+            width: 100%; padding: 1rem 2rem; background: transparent;
+            border: 1px solid rgba(201,168,76,0.45); border-radius: 4px; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; font-size: 10.5px; font-weight: 700;
+            letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-dark);
+            text-decoration: none; transition: all 0.3s;
+        }
+        .btn-outline:hover { background: rgba(201,168,76,0.07); color: var(--red); border-color: var(--gold); }
+        .btn-outline svg { width: 15px; height: 15px; }
+
+        /* Animations */
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+
+        /* ══════════════════════════════════════════════
+           RESPONSIVE
+        ══════════════════════════════════════════════ */
+
+        @media (max-width: 1024px) {
+            .hero { padding: 4rem 2rem; }
+            .panel { width: 50%; min-width: 0; padding: 2.5rem; }
+        }
+
+        @media (max-width: 768px) {
+            .shell { flex-direction: column; min-height: 100vh; }
+            .hero {
+                min-height: unset; height: auto;
+                padding: 5rem 2rem 3rem;
+            }
+            .hero::before { display: none; }
+            .hero::after {
+                content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 10;
+                background: linear-gradient(to right, var(--red-deep), var(--red), var(--gold), var(--red), var(--red-deep));
+            }
+            .hero__corner--br { display: none; }
+            .hero__monogram { font-size: 14rem; right: -0.5rem; }
+            
+            /* Ajustes hero mobile */
+            .hero__logo { margin-bottom: 2rem; }
+            .hero__logo img { max-height: 50px; }
+            .hero__title { font-size: clamp(2.2rem, 7vw, 3rem); }
+            .hero__sub { display: none; }
+            .hero__divider { margin-bottom: 2rem; }
+            .hero__stats { gap: 0; }
+            .hero__stat { padding: 0 1.2rem 0 0; }
+            .hero__stat + .hero__stat { padding-left: 1.2rem; }
+            .stat__num { font-size: 1.4rem; }
+
+            .panel {
+                width: 100%; min-height: 0; max-width: none;
+                padding: 3rem 2rem 4rem;
+                box-shadow: 0 -20px 50px rgba(0,0,0,0.4);
+                border-top: none;
+            }
+            .panel__inner { max-width: 100%; }
+            .panel__glow { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            .hero { padding: 4.5rem 1.5rem 2.5rem; }
+            .hero__logo img { max-height: 42px; }
+            .hero__title { font-size: 2.2rem; }
+            .panel { padding: 2.5rem 1.5rem 3rem; }
+            .form-head h2 { font-size: 2rem; }
+            .hero__stats { flex-wrap: wrap; gap: 1.5rem; }
+            .hero__stat { border-right: none; padding: 0; }
+            .hero__stat + .hero__stat { padding-left: 0; }
+        }
+
+        /* ══ DEMO SECTION ════════════════════════════ */
+        .demo-section { margin-bottom: 1.8rem; }
+        .demo-label { display: flex; align-items: center; gap: 10px; margin-bottom: 0.9rem; }
+        .demo-label__dash { width: 14px; height: 1.5px; background: var(--gold); flex-shrink: 0; }
+        .demo-label__line { flex: 1; height: 1px; background: linear-gradient(to right, rgba(201,168,76,0.3), transparent); }
+        .demo-label span { font-size: 8.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-dark); white-space: nowrap; }
+        .demo-pills { display: flex; gap: 0.55rem; }
+        .demo-pill {
+            flex: 1; display: flex; align-items: center; gap: 8px; padding: 9px 10px;
+            background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.1);
+            border-bottom: 2px solid rgba(0,0,0,0.12); border-radius: 4px; cursor: pointer;
+            transition: all 0.2s; text-align: left;
+        }
+        .demo-pill:hover { background: rgba(255,255,255,0.9); border-color: var(--gold); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(123,30,34,0.1); }
+        .demo-pill.active { background: #fff; border-color: var(--red); border-bottom-color: var(--red-mid); box-shadow: 0 4px 14px rgba(123,30,34,0.12); }
+        .demo-pill__dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .demo-pill__dot--admin    { background: var(--red); }
+        .demo-pill__dot--consultor{ background: #1D4ED8; }
+        .demo-pill__dot--colab    { background: #059669; }
+        .demo-pill__role { font-size: 0.72rem; font-weight: 700; color: var(--ink); line-height: 1; }
+        .demo-pill__pass { font-size: 0.65rem; color: var(--ash); margin-top: 2px; }
+        #loginError { display: none; }
+        #loginError.show { display: flex !important; }
+
+    </style>
+</head>
+<body>
+<div class="shell">
+
+    <!-- LEFT HERO -->
+    <div class="hero">
+        <video class="hero__video" autoplay muted loop playsinline>
+            <source src="https://indusecc.store/wp-content/uploads/2026/02/0_Business_Office_4096x2160-1.mp4" type="video/mp4">
+        </video>
+        <div class="hero__grade"></div>
+        <div class="hero__glow"></div>
+        <div class="hero__grain"></div>
+        <div class="hero__corner hero__corner--tl"></div>
+        <div class="hero__corner hero__corner--br"></div>
+        <div class="hero__monogram">I</div>
+
+        <div class="hero__content">
+            <!-- El logo ahora está centrado por encima del texto principal -->
+            <div class="hero__logo">
+                <img src="https://indusecc.store/wp-content/uploads/2026/02/logo-indusecc-300x117-1.png" alt="Logo Indusecc">
+            </div>
+
+            <h1 class="hero__title">
+                Soluciones que<br>
+                <em>transforman</em>
+                negocios.
+            </h1>
+            <p class="hero__sub">
+                Expertos en <strong>procesos, mejora continua,</strong> certificaciones ISO y capacitación empresarial de alto impacto.
+            </p>
+            <div class="hero__divider">
+                <div class="hero__divider-red"></div>
+                <div class="hero__divider-dot"></div>
+                <div class="hero__divider-gold"></div>
+            </div>
+            <div class="hero__stats">
+                <div class="hero__stat">
+                    <div class="stat__num">ISO</div>
+                    <div class="stat__label">Certificados<br>9001:2015</div>
+                </div>
+                <div class="hero__stat">
+                    <div class="stat__num">+10</div>
+                    <div class="stat__label">Años de<br>experiencia</div>
+                </div>
+                <div class="hero__stat">
+                    <div class="stat__num">100%</div>
+                    <div class="stat__label">Enfoque en<br>resultados</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT FORM PANEL -->
+    <div class="panel">
+        <div class="panel__glow"></div>
+        <div class="panel__inner">
+
+            <div class="panel__eyebrow">
+                <div class="panel__eyebrow-dash"></div>
+                <span class="panel__eyebrow-text">Indusecc — Excelencia en Gestión</span>
+            </div>
+
+            <div class="form-head">
+                <h2>Portal de<br><em>acceso</em></h2>
+                <p>Ingresa tus credenciales para acceder al sistema de gestión.</p>
+            </div>
+
+            <div class="rule">
+                <div class="rule__red"></div>
+                <div class="rule__dot"></div>
+                <div class="rule__gold"></div>
+            </div>
+
+            
+            <!-- DEMO QUICK ACCESS -->
+            <div class="demo-section">
+                <div class="demo-label">
+                    <div class="demo-label__dash"></div>
+                    <span>Acceso de demostración</span>
+                    <div class="demo-label__line"></div>
+                </div>
+                <div class="demo-pills">
+                    <button type="button" class="demo-pill" onclick="fillDemo('admin')">
+                        <span class="demo-pill__dot demo-pill__dot--admin"></span>
+                        <div>
+                            <div class="demo-pill__role">Administrador</div>
+                            <div class="demo-pill__pass">admin123</div>
+                        </div>
+                    </button>
+                    <button type="button" class="demo-pill" onclick="fillDemo('consultor')">
+                        <span class="demo-pill__dot demo-pill__dot--consultor"></span>
+                        <div>
+                            <div class="demo-pill__role">Consultor</div>
+                            <div class="demo-pill__pass">consultor123</div>
+                        </div>
+                    </button>
+                    <button type="button" class="demo-pill" onclick="fillDemo('colaborador')">
+                        <span class="demo-pill__dot demo-pill__dot--colab"></span>
+                        <div>
+                            <div class="demo-pill__role">Colaborador</div>
+                            <div class="demo-pill__pass">colab123</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+<form action="#" onsubmit="doLogin(); return false;">
+                <div id="loginError" style="display:none;background:#FEE2E2;border:1px solid rgba(155,28,28,.2);border-radius:4px;padding:10px 14px;margin-bottom:1.2rem;font-size:.82rem;color:#9B1C1C;display:none;align-items:center;gap:8px;">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span id="loginErrorText">Credenciales incorrectas.</span>
+                </div>
+
+                <div class="field">
+                    <label class="field__label">Correo electrónico</label>
+                    <div class="field__wrap">
+                        <div class="field__icon">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <input type="email" class="field__input" id="emailInput" placeholder="usuario@indusecc.com" autocomplete="email" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field__meta">
+                        <label class="field__label" style="margin-bottom:0">Contraseña</label>
+                        <a href="/olvidaste-tu-contrasena" class="field__forgot">¿Olvidaste tu contraseña?</a>
+                    </div>
+                    <div class="field__wrap">
+                        <div class="field__icon">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </div>
+                        <input type="password" id="pwInput" class="field__input" placeholder="••••••••" autocomplete="current-password" required>
+                        <button type="button" class="field__toggle" onclick="togglePw()">
+                            <svg id="eyeIcon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <label class="remember">
+                    <input type="checkbox" id="rememberMe">
+                    <div class="remember__box">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <span class="remember__label">Mantener sesión iniciada</span>
+                </label>
+
+                <button type="submit" class="btn">
+                    <span>Acceder al Portal</span>
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="form-footer">
+                <p>¿No tienes cuenta en el sistema?</p>
+                <a href="register.html" class="btn-outline">
+                    <span>Registrarse ahora</span>
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                    </svg>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ── Toggle password visibility ──────────────────────────
+    function togglePw() {
+        const i = document.getElementById('pwInput');
+        const e = document.getElementById('eyeIcon');
+        if (i.type === 'password') {
+            i.type = 'text';
+            e.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>';
+        } else {
+            i.type = 'password';
+            e.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+        }
+    }
+    document.querySelector('.remember').addEventListener('click', function(e) {
+        if(e.target.tagName !== 'INPUT') {
+            const cb = document.getElementById('rememberMe');
+            cb.checked = !cb.checked;
+        }
+    });
+
+    // ── Usuarios de demostración ───────────────────────────
+    const DEMO_USERS = {
+        'admin@indusecc.com': {
+            password: 'admin123',
+            data: { type:'admin', initials:'AG', name:'Ana García', role:'Administrador', subrole:'Sistema de Gestión', email:'admin@indusecc.com' },
+            redirect: 'Adminn/index.html'
+        },
+        'consultor@indusecc.com': {
+            password: 'consultor123',
+            data: { type:'consultor', initials:'MC', name:'Marco Consultor', role:'Consultor', subrole:'Auditoría Externa', email:'consultor@indusecc.com' },
+            redirect: 'Consultor/consultor-panel.html'
+        },
+        'colaborador@indusecc.com': {
+            password: 'colab123',
+            data: { type:'colaborador', initials:'RT', name:'Rosa Torres', role:'Colaborador', subrole:'Producción', email:'colaborador@indusecc.com' },
+            redirect: 'Colaborador-Usuario/mipanel.html'
+        }
+    };
+
+    // ── Relleno rápido por rol ─────────────────────────────
+    function fillDemo(role) {
+        hideError();
+        document.querySelectorAll('.demo-pill').forEach(p => p.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        const emails = { admin:'admin@indusecc.com', consultor:'consultor@indusecc.com', colaborador:'colaborador@indusecc.com' };
+        const passes = { admin:'admin123', consultor:'consultor123', colaborador:'colab123' };
+        document.getElementById('emailInput').value = emails[role];
+        document.getElementById('pwInput').value    = passes[role];
+    }
+
+    // ── Error helpers ──────────────────────────────────────
+    function showError(msg) {
+        const el = document.getElementById('loginError');
+        document.getElementById('loginErrorText').textContent = msg;
+        el.classList.add('show');
+    }
+    function hideError() {
+        document.getElementById('loginError').classList.remove('show');
+    }
+
+    // ── Login ──────────────────────────────────────────────
+    function doLogin() {
+        hideError();
+        const email = document.getElementById('emailInput').value.trim().toLowerCase();
+        const pass  = document.getElementById('pwInput').value;
+        const btn   = document.querySelector('.btn');
+
+        if (!email || !pass) { showError('Por favor completa todos los campos.'); return; }
+
+        const user = DEMO_USERS[email];
+        if (!user)             { showError('Usuario no encontrado. Usa un acceso de demostración.'); return; }
+        if (user.password !== pass) { showError('Contraseña incorrecta.'); return; }
+
+        // Guardar sesión
+        sessionStorage.setItem('sgc_user', JSON.stringify(user.data));
+
+        // Animación de carga en el botón
+        const btnSpan = btn.querySelector('span');
+        const origText = btnSpan.textContent;
+        btnSpan.textContent = 'Accediendo...';
+        btn.style.opacity = '0.8';
+        btn.style.pointerEvents = 'none';
+
+        setTimeout(() => { window.location.href = user.redirect; }, 600);
+    }
+
+    // ── Auto-redirect si ya está autenticado ───────────────
+    (function(){
+        try {
+            const u = JSON.parse(sessionStorage.getItem('sgc_user') || 'null');
+            if (!u) return;
+            const map = { admin:'Adminn/index.html', consultor:'Consultor/consultor-panel.html', colaborador:'Colaborador-Usuario/mipanel.html' };
+            if (map[u.type]) window.location.href = map[u.type];
+        } catch(e) { sessionStorage.removeItem('sgc_user'); }
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indicadores — Consultor SGC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* RESET & ROOT */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#7B1E22;--red-b:#9B2429;--red-m:#5C1518;--red-d:#3D0E11;--red-k:#1E0608;
+  --gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#8B6914;
+  --white:#fff;--surface:#F7F5F2;--surface2:#EFECE8;
+  --ash:#9E9590;--ash-l:#C5BFB9;--ink:#0D0D0D;--ink6:rgba(13,13,13,.6);
+  --border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.12);
+  --ok:#1B6B3A;--ok-bg:#E8F5EE;--warn:#B45309;--warn-bg:#FEF3C7;
+  --err:#9B1C1C;--err-bg:#FEE2E2;--blue:#1D4ED8;--blue-bg:#EFF6FF;
+  --sw:260px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink)}
+button{cursor:pointer;font-family:inherit}
+a{text-decoration:none;color:inherit}
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sw);background:var(--red-k);display:flex;flex-direction:column;z-index:200;transition:transform .3s ease}
+.sidebar::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(123,30,34,.3) 0%,transparent 50%)}
+.sidebar::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(201,168,76,.3) 30%,rgba(201,168,76,.3) 70%,transparent)}
+.sb-brand{position:relative;z-index:1;padding:1.4rem 1.4rem 1.2rem;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(201,168,76,.12)}
+.sb-mark{width:36px;height:36px;background:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.sb-mark::after{content:'';position:absolute;inset:-2px;border:1px solid rgba(201,168,76,.4)}
+.sb-name{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:var(--white);letter-spacing:-.01em;line-height:1}
+.sb-name em{color:var(--gold-l);font-style:italic;font-weight:400}
+.sb-section{position:relative;z-index:1;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.25);padding:1.2rem 1.4rem .5rem}
+.sb-nav{position:relative;z-index:1;flex:1;padding:.4rem .7rem;overflow-y:auto}
+.sb-nav::-webkit-scrollbar{width:3px}
+.sb-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+.nav-i{display:flex;align-items:center;gap:10px;padding:9px 12px;color:rgba(255,255,255,.5);border-radius:6px;margin-bottom:2px;font-size:.86rem;font-weight:500;transition:all .2s;cursor:pointer;border:none;border-left:2px solid transparent;background:none;width:100%;text-align:left}
+.nav-i svg{width:17px;height:17px;flex-shrink:0}
+.nav-i:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.05)}
+.nav-i.active{color:var(--white);background:rgba(123,30,34,.7);border-left-color:var(--gold)}
+.nav-i .nbadge{margin-left:auto;background:var(--red);color:var(--gold-l);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;min-width:20px;text-align:center}
+.nav-i.active .nbadge{background:var(--gold);color:var(--red-d)}
+.sb-footer{position:relative;z-index:1;padding:.8rem .7rem;border-top:1px solid rgba(255,255,255,.07)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;cursor:pointer;transition:background .2s}
+.sb-user:hover{background:rgba(255,255,255,.06)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--red-d);flex-shrink:0}
+.sb-uname{font-size:.8rem;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:.68rem;color:rgba(255,255,255,.4)}
+/* LAYOUT */
+.layout{margin-left:var(--sw);min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:62px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.8rem;gap:1rem;position:sticky;top:0;z-index:100}
+.topbar-hbg{display:none;background:none;border:none;color:var(--ink);padding:6px;border-radius:6px;cursor:pointer}
+.topbar-hbg svg{width:21px;height:21px}
+.topbar-bc{display:flex;align-items:center;gap:7px;font-size:.8rem;min-width:0}
+.topbar-bc span{color:var(--ash);white-space:nowrap}
+.topbar-bc strong{color:var(--ink);font-weight:600}
+.topbar-bc svg{color:var(--ash-l);flex-shrink:0}
+.topbar-r{margin-left:auto;display:flex;align-items:center;gap:.6rem;flex-shrink:0}
+.tsearch{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);padding:7px 11px;border-radius:6px;width:210px;transition:all .2s}
+.tsearch:focus-within{background:var(--white);border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.12)}
+.tsearch svg{width:14px;height:14px;color:var(--ash);flex-shrink:0}
+.tsearch input{border:none;background:none;outline:none;font-family:'DM Sans',sans-serif;font-size:.8rem;color:var(--ink);width:100%}
+.tsearch input::placeholder{color:var(--ash-l)}
+.tbtn{width:34px;height:34px;border-radius:6px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink6);transition:all .2s;position:relative;cursor:pointer}
+.tbtn:hover{background:var(--white);color:var(--red);border-color:rgba(123,30,34,.2)}
+.tbtn svg{width:16px;height:16px}
+.tbtn .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid var(--white)}
+/* PAGES */
+.page{display:none;padding:1.8rem 2rem 3rem;flex:1;max-width:1300px;width:100%}
+.page.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* PAGE HEADER */
+.ph{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.8rem;flex-wrap:wrap;gap:1rem}
+.ph-title{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:900;color:var(--ink);line-height:1;letter-spacing:-.02em}
+.ph-title em{font-style:italic;font-weight:400;color:var(--red)}
+.ph-sub{font-size:.8rem;color:var(--ash);margin-top:.35rem}
+.ph-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+.btn-red{background:var(--red);color:var(--gold-l)}
+.btn-red:hover{background:var(--red-b);box-shadow:0 4px 14px rgba(123,30,34,.35);transform:translateY(-1px)}
+.btn-out{background:var(--white);color:var(--ink);border:1px solid var(--border)}
+.btn-out:hover{border-color:var(--gold);color:var(--red)}
+.btn-ghost{background:none;color:var(--ink6);border:1px solid var(--border);padding:7px 12px}
+.btn-ghost:hover{background:var(--surface);color:var(--ink)}
+.btn-gold{background:var(--gold);color:var(--red-d)}
+.btn-gold:hover{background:var(--gold-l);box-shadow:0 4px 14px rgba(201,168,76,.3)}
+.btn-sm{padding:5px 10px;font-size:.75rem}
+.btn-ok{background:var(--ok-bg);color:var(--ok);border:1px solid rgba(27,107,58,.2)}
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.card-hd{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.5rem}
+.card-hd-l{display:flex;align-items:center;gap:9px}
+.card-ico{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-ico svg{width:15px;height:15px}
+.ico-gold{background:rgba(201,168,76,.1);color:var(--gold-d)}
+.ico-red{background:rgba(123,30,34,.08);color:var(--red)}
+.ico-ink{background:var(--surface);color:var(--ink6)}
+.ico-ok{background:var(--ok-bg);color:var(--ok)}
+.ico-warn{background:var(--warn-bg);color:var(--warn)}
+.ico-blue{background:var(--blue-bg);color:var(--blue)}
+.card-title{font-size:.875rem;font-weight:700;color:var(--ink)}
+.card-sub{font-size:.7rem;color:var(--ash);margin-top:1px}
+.card-link{font-size:.73rem;color:var(--red);font-weight:600;cursor:pointer}
+.card-link:hover{text-decoration:underline}
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.4rem}
+.sg-3{grid-template-columns:repeat(3,1fr)}
+.sc{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.2rem 1.3rem;position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.sc:hover{box-shadow:0 6px 20px rgba(0,0,0,.06);transform:translateY(-2px)}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc-gold::before{background:linear-gradient(to right,var(--gold-d),var(--gold-l))}
+.sc-red::before{background:linear-gradient(to right,var(--red-m),var(--red-b))}
+.sc-warn::before{background:linear-gradient(to right,#D97706,#F59E0B)}
+.sc-ok::before{background:linear-gradient(to right,#166534,#16A34A)}
+.sc-blue::before{background:linear-gradient(to right,#1D4ED8,#3B82F6)}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.9rem}
+.sc-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sc-icon svg{width:19px;height:19px}
+.sc-gold .sc-icon{background:rgba(201,168,76,.1);color:var(--gold-d)}
+.sc-red .sc-icon{background:rgba(123,30,34,.08);color:var(--red)}
+.sc-warn .sc-icon{background:var(--warn-bg);color:var(--warn)}
+.sc-ok .sc-icon{background:var(--ok-bg);color:var(--ok)}
+.sc-blue .sc-icon{background:var(--blue-bg);color:var(--blue)}
+.trend{font-size:.68rem;font-weight:700;padding:3px 7px;border-radius:4px;white-space:nowrap}
+.trend-up{background:var(--ok-bg);color:var(--ok)}
+.trend-dn{background:var(--err-bg);color:var(--err)}
+.trend-n{background:var(--surface2);color:var(--ash)}
+.sc-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--ink);line-height:1;margin-bottom:.25rem}
+.sc-lbl{font-size:.74rem;color:var(--ash);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.sc-bar{margin-top:.9rem;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.sc-bar-f{height:100%;border-radius:2px;transition:width .8s ease}
+.sc-gold .sc-bar-f{background:var(--gold)}
+.sc-red .sc-bar-f{background:var(--red)}
+.sc-warn .sc-bar-f{background:#F59E0B}
+.sc-ok .sc-bar-f{background:#16A34A}
+.sc-blue .sc-bar-f{background:#3B82F6}
+/* TABLE */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl{width:100%;border-collapse:collapse;min-width:500px}
+.tbl th{padding:9px 13px;font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ash);border-bottom:1px solid var(--border);text-align:left;background:var(--surface);white-space:nowrap}
+.tbl td{padding:12px 13px;font-size:.845rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr{transition:background .15s}
+.tbl tbody tr:hover td{background:rgba(247,245,242,.8)}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-ok::before{background:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}.b-warn::before{background:var(--warn)}
+.b-err{background:var(--err-bg);color:var(--err)}.b-err::before{background:var(--err)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}.b-blue::before{background:var(--blue)}
+.b-gray{background:var(--surface2);color:var(--ash)}.b-gray::before{background:var(--ash)}
+/* ICON BUTTONS */
+.ibtn{width:28px;height:28px;border-radius:5px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ash);transition:all .2s}
+.ibtn:hover{background:var(--white);color:var(--red);border-color:rgba(123,30,34,.2)}
+.ibtn svg{width:13px;height:13px}
+.ibtn-red{color:var(--red);border-color:rgba(123,30,34,.2)}
+.dn{display:flex;align-items:center;gap:9px}
+.dn-ico{width:30px;height:30px;border-radius:6px;flex-shrink:0;background:rgba(201,168,76,.1);display:flex;align-items:center;justify-content:center;color:var(--gold-d)}
+.dn-ico svg{width:14px;height:14px}
+.dn-title{font-weight:600;font-size:.845rem;color:var(--ink)}
+.dn-code{font-size:.7rem;color:var(--ash);margin-top:1px}
+/* FILTERS */
+.filters{display:flex;align-items:center;gap:.35rem;padding:.8rem 1rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.filters-r{margin-left:auto;display:flex;gap:.5rem;align-items:center}
+.filter-tab{padding:6px 13px;border-radius:20px;border:1px solid var(--border);background:none;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;color:var(--ash);cursor:pointer;transition:all .2s}
+.filter-tab:hover{color:var(--ink);border-color:var(--ash-l)}
+.filter-tab.active{background:var(--red);color:var(--gold-l);border-color:var(--red)}
+.fsearch{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);padding:7px 11px;border-radius:6px;min-width:180px}
+.fsearch:focus-within{background:var(--white);border-color:var(--gold)}
+.fsearch svg{width:14px;height:14px;color:var(--ash);flex-shrink:0}
+.fsearch input{border:none;background:none;outline:none;font-family:'DM Sans',sans-serif;font-size:.8rem;color:var(--ink);width:100%}
+.fsearch input::placeholder{color:var(--ash-l)}
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group.full{grid-column:1/-1}
+label.lbl{font-size:.73rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ash)}
+.finput,.fselect,.ftextarea{width:100%;padding:10px 12px;background:rgba(255,255,255,.75);border:1px solid var(--border2);font-family:'DM Sans',sans-serif;font-size:.875rem;color:var(--ink);outline:none;transition:all .25s;border-radius:5px;-webkit-appearance:none}
+.finput:focus,.fselect:focus,.ftextarea:focus{background:var(--white);border-color:var(--red);box-shadow:0 0 0 3px rgba(123,30,34,.08)}
+.fselect{cursor:pointer}
+.ftextarea{resize:vertical;min-height:90px}
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--white);border-radius:10px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:1.3rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--white);z-index:2}
+.modal-ttl{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:var(--ink)}
+.modal-close{width:30px;height:30px;border-radius:6px;background:var(--surface);border:none;display:flex;align-items:center;justify-content:center;color:var(--ash);transition:all .2s;cursor:pointer}
+.modal-close:hover{background:var(--err-bg);color:var(--err)}
+.modal-close svg{width:15px;height:15px}
+.modal-body{padding:1.4rem 1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.6rem;background:var(--surface)}
+/* PROGRESS */
+.prog-wrap{background:var(--surface2);border-radius:4px;overflow:hidden;height:8px}
+.prog-fill{height:100%;border-radius:4px;transition:width .8s ease}
+/* TOGGLE */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-wrap:last-child{border-bottom:none}
+.toggle-label{font-size:.845rem;font-weight:500;color:var(--ink)}
+.toggle-sub{font-size:.72rem;color:var(--ash)}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--surface2);border-radius:20px;cursor:pointer;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:var(--white);border-radius:50%;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked+.toggle-slider{background:var(--red)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+/* GRID LAYOUTS */
+.mg{display:grid;grid-template-columns:1fr 340px;gap:1.2rem}
+.mg-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.col-r{display:flex;flex-direction:column;gap:1.2rem}
+/* ALERTS */
+.al-list{padding:.5rem}
+.al{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:7px;margin-bottom:.5rem;border:1px solid transparent}
+.al:last-child{margin-bottom:0}
+.al-err{background:var(--err-bg);border-color:rgba(155,28,28,.15)}
+.al-warn{background:var(--warn-bg);border-color:rgba(180,83,9,.15)}
+.al-ok{background:var(--ok-bg);border-color:rgba(27,107,58,.15)}
+.al-blue{background:var(--blue-bg);border-color:rgba(29,78,216,.15)}
+.al-ico{flex-shrink:0;margin-top:1px}
+.al-err .al-ico{color:var(--err)}
+.al-warn .al-ico{color:var(--warn)}
+.al-ok .al-ico{color:var(--ok)}
+.al-blue .al-ico{color:var(--blue)}
+.al-ttl{font-size:.82rem;font-weight:600;color:var(--ink)}
+.al-sub{font-size:.73rem;color:var(--ash);margin-top:2px}
+/* QUICK GRID */
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;padding:.9rem}
+.qbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;color:var(--ash);cursor:pointer;transition:all .2s;text-align:center}
+.qbtn svg{width:20px;height:20px}
+.qbtn:hover{background:var(--white);color:var(--ink);border-color:rgba(201,168,76,.4);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.qbtn-r{background:rgba(123,30,34,.06);border-color:rgba(123,30,34,.15);color:var(--red)}
+.qbtn-r:hover{background:var(--red);color:var(--gold-l);box-shadow:0 4px 14px rgba(123,30,34,.35)}
+/* ACTIVITY */
+.act-list{padding:.4rem .5rem}
+.act-i{display:flex;gap:11px;padding:9px 8px;border-radius:6px;transition:background .15s;align-items:flex-start}
+.act-i:hover{background:var(--surface)}
+.act-dot{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.dot-r{background:rgba(123,30,34,.1);color:var(--red)}
+.dot-g{background:rgba(201,168,76,.12);color:var(--gold-d)}
+.dot-ok{background:var(--ok-bg);color:var(--ok)}
+.dot-b{background:var(--blue-bg);color:var(--blue)}
+.act-msg{font-size:.8rem;color:var(--ink);font-weight:500;line-height:1.4}
+.act-time{font-size:.68rem;color:var(--ash);margin-top:1px}
+/* USER CARDS */
+.user-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--white);transition:all .2s}
+.user-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.06);border-color:rgba(201,168,76,.3)}
+.user-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-weight:600;font-size:.875rem;color:var(--ink)}
+.user-email{font-size:.72rem;color:var(--ash);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-actions{display:flex;gap:.4rem}
+/* ROLE CARDS */
+.role-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.3rem;transition:all .2s}
+.role-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.07);border-color:rgba(201,168,76,.3)}
+.role-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.8rem;gap:.5rem;flex-wrap:wrap}
+.role-name{font-weight:700;font-size:.9rem;color:var(--ink);margin-bottom:.25rem}
+.role-desc{font-size:.75rem;color:var(--ash);line-height:1.5}
+.role-perms{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.9rem}
+.perm{font-size:.65rem;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--surface2);color:var(--ash)}
+.perm-ok{background:var(--ok-bg);color:var(--ok)}
+/* NC CARDS */
+.nc{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.2rem;display:flex;flex-direction:column;gap:.75rem;transition:all .2s}
+.nc:hover{box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.nc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.nc-title{font-weight:700;font-size:.875rem;color:var(--ink)}
+.nc-code{font-size:.7rem;color:var(--ash);margin-top:2px}
+.nc-body{font-size:.8rem;color:var(--ink6);line-height:1.6}
+.nc-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.nc-meta{font-size:.7rem;color:var(--ash)}
+/* OVERLAY + FAB */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150}
+.sb-overlay.active{display:block}
+.fab{position:fixed;bottom:22px;right:22px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;color:var(--white);cursor:pointer;z-index:300;box-shadow:0 8px 24px rgba(201,168,76,.4);transition:transform .3s,box-shadow .3s;border:none}
+.fab:hover{transform:scale(1.08);box-shadow:0 12px 30px rgba(201,168,76,.5)}
+.fab svg{width:22px;height:22px}
+/* TOAST */
+.toast-container{position:fixed;bottom:80px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast-item{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:var(--white);border-radius:8px;font-size:.82rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:220px;max-width:320px;animation:toastIn .3s ease;border-left:3px solid var(--gold);pointer-events:all}
+.toast-item.hiding{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(20px)}}
+.toast-ok{border-left-color:var(--ok)}
+.toast-err{border-left-color:var(--err)}
+.toast-warn{border-left-color:var(--warn)}
+/* PAGINATION */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-top:1px solid var(--border);flex-wrap:wrap;gap:.5rem}
+.page-btns{display:flex;gap:.4rem;flex-wrap:wrap}
+.pag-info{font-size:.78rem;color:var(--ash)}
+/* RESPONSIVE */
+@media(max-width:1200px){
+  .sg{grid-template-columns:repeat(2,1fr)}
+  .mg{grid-template-columns:1fr}
+  .col-r{flex-direction:row;flex-wrap:wrap}
+  .col-r>*{flex:1;min-width:280px}
+}
+@media(max-width:1024px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .layout{margin-left:0}
+  .topbar-hbg{display:flex}
+  .mg-3{grid-template-columns:1fr 1fr}
+  .tsearch{width:160px}
+}
+@media(max-width:768px){
+  :root{--sw:240px}
+  .page{padding:1.2rem 1rem 2rem}
+  .sg{grid-template-columns:1fr 1fr;gap:.75rem}
+  .topbar{padding:0 1rem}
+  .tsearch{display:none}
+  .ph{flex-direction:column;align-items:flex-start}
+  .ph-actions{width:100%}
+  .ph-actions .btn{flex:1;justify-content:center}
+  .col-r{flex-direction:column}
+  .col-r>*{min-width:unset}
+  .form-grid{grid-template-columns:1fr}
+  .mg-3{grid-template-columns:1fr}
+  .filters-r{width:100%;margin-left:0}
+  .fsearch{flex:1;min-width:0}
+}
+@media(max-width:480px){
+  .sg{grid-template-columns:1fr}
+  .sc-num{font-size:1.6rem}
+  .ph-title{font-size:1.35rem}
+  .qg{grid-template-columns:1fr 1fr}
+  .user-card{flex-wrap:wrap}
+}
+
+
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:7px;border:1px solid var(--border);background:var(--white);margin-bottom:.5rem;transition:all .2s;cursor:default}
+.task-item:hover{box-shadow:0 3px 10px rgba(0,0,0,.07);border-color:rgba(201,168,76,.3)}
+.task-item:last-child{margin-bottom:0}
+.task-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s}
+.task-check:hover{border-color:var(--ok);background:var(--ok-bg)}
+.task-check.done{background:var(--ok);border-color:var(--ok)}
+.task-check.done svg{display:block}
+.task-check svg{display:none;width:11px;height:11px;stroke:var(--white)}
+.task-txt{flex:1;min-width:0}
+.task-title{font-size:.83rem;font-weight:600;color:var(--ink)}
+.task-title.done-txt{text-decoration:line-through;color:var(--ash)}
+.task-meta{font-size:.7rem;color:var(--ash);margin-top:2px}
+.task-pri{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:10px}
+.pri-h{background:var(--err-bg);color:var(--err)}
+.pri-m{background:var(--warn-bg);color:var(--warn)}
+.pri-l{background:var(--ok-bg);color:var(--ok)}
+.cap-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.cap-item:last-child{border-bottom:none}
+.cap-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cap-info{flex:1;min-width:0}
+.cap-title{font-size:.82rem;font-weight:600;color:var(--ink)}
+.cap-sub{font-size:.7rem;color:var(--ash);margin-top:1px}
+.ind-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.ind-row:last-child{border-bottom:none}
+.ind-label{flex:1;font-size:.82rem;font-weight:500;color:var(--ink)}
+.ind-bar{width:100px;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;flex-shrink:0}
+.ind-bar-f{height:100%;border-radius:4px}
+.ind-val{font-size:.78rem;font-weight:700;min-width:38px;text-align:right;flex-shrink:0}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.mini-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 1.2rem}
+.mini-tab{padding:9px 13px;font-size:.77rem;font-weight:600;color:var(--ash);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.mini-tab.active{color:var(--red);border-bottom-color:var(--red)}
+.mini-tab:hover{color:var(--ink)}
+
+
+.notif-panel{display:none;position:absolute;top:42px;right:0;width:300px;background:var(--white);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.12);z-index:400}.notif-panel.show{display:block}.notif-hd{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1rem;border-bottom:1px solid var(--border)}.notif-item{display:flex;align-items:flex-start;gap:10px;padding:.8rem 1rem;border-bottom:1px solid var(--border)}.notif-item:last-child{border-bottom:none}.notif-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}.nd-warn{background:var(--warn)}.nd-err{background:var(--err)}.notif-msg{font-size:.8rem;font-weight:500;color:var(--ink)}.notif-time{font-size:.68rem;color:var(--ash);margin-top:2px}.readonly-badge{display:inline-flex;align-items:center;gap:5px;background:var(--blue-bg);color:var(--blue);font-size:.65rem;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em}.readonly-badge svg{width:10px;height:10px}.ind-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border)}.ind-row:last-child{border-bottom:none}.ind-label{flex:1;font-size:.82rem;font-weight:500;color:var(--ink)}.ind-bar{width:100px;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;flex-shrink:0}.ind-bar-f{height:100%;border-radius:4px}.ind-val{font-size:.78rem;font-weight:700;min-width:38px;text-align:right;flex-shrink:0}
+</style>
+</head><body>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-mark"><svg fill="none" viewBox="0 0 24 24" stroke="var(--gold-l)" stroke-width="2" width="18"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg></div>
+    <div><div class="sb-name">Indus<em>ecc</em></div><div style="font-size:.6rem;color:rgba(255,255,255,.3);letter-spacing:.12em;text-transform:uppercase;margin-top:2px">SGC · ISO 9001</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Principal</div>
+    <a class="nav-i" href="consultor-panel.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Panel General</a>
+    <div class="sb-section">Análisis</div>
+    <a class="nav-i" href="consultor-documentos.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>Documentos ISO</a>
+    <a class="nav-i" href="consultor-auditorias.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>Auditorías <span class="nbadge">5</span></a>
+    <a class="nav-i" href="consultor-hallazgos.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>Hallazgos <span class="nbadge">7</span></a>
+    <a class="nav-i active" href="consultor-indicadores.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Indicadores SGC</a>
+    <a class="nav-i" href="consultor-reportes.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Reportes</a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user" onclick="openModal('modal-perfil')">
+      <div class="sb-avatar">CG</div>
+      <div><div class="sb-uname">Carlos García</div><div class="sb-urole">Consultor SGC</div></div>
+    </div>
+  </div>
+</aside>
+<div class="layout">
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="topbar-hbg" onclick="toggleSidebar()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="topbar-bc"><span>SGC</span><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg><strong id="bc-label">Panel General</strong></div>
+  <div class="topbar-r">
+    <div class="tsearch"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg><input type="text" placeholder="Buscar…"></div>
+    <div style="position:relative">
+      <button class="tbtn" id="notif-btn" onclick="toggleNotif()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg><span class="dot"></span></button>
+      <div class="notif-panel" id="notif-panel">
+        <div class="notif-hd"><span style="font-weight:700;font-size:.85rem">Notificaciones</span><span class="badge b-err" style="font-size:.6rem">2</span></div>
+        <div class="notif-item"><div class="notif-dot nd-warn"></div><div><div class="notif-msg">Auditoría AI-2026-Q1 en 8 días</div><div class="notif-time">Hoy, 09:00</div></div></div>
+        <div class="notif-item"><div class="notif-dot nd-err"></div><div><div class="notif-msg">NC-2025-018 próxima a vencer</div><div class="notif-time">Ayer, 08:00</div></div></div>
+      </div>
+    </div>
+    <button class="tbtn" onclick="openModal('modal-perfil')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></button>
+  </div>
+</div>
+
+<!-- MODAL PERFIL -->
+<div class="modal-bg" id="modal-perfil">
+  <div class="modal">
+    <div class="modal-hd"><span class="modal-ttl">Mi <em style="font-style:italic;color:var(--red)">Perfil</em></span><button class="modal-close" onclick="closeModal('modal-perfil')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:16px;padding:1rem;background:linear-gradient(135deg,var(--red-k),var(--red-d));border-radius:8px;margin-bottom:1.4rem">
+        <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:var(--red-d);flex-shrink:0">CG</div>
+        <div><div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:900;color:var(--white)">Carlos García</div><div style="font-size:.73rem;color:var(--gold-l);margin-top:2px">Consultor SGC · Externo</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="lbl">Nombre</label><input class="finput" value="Carlos García"></div>
+        <div class="form-group"><label class="lbl">Correo</label><input class="finput" value="c.garcia@consultor.mx"></div>
+        <div class="form-group"><label class="lbl">Empresa</label><input class="finput" value="CG Consultoría ISO"></div>
+        <div class="form-group"><label class="lbl">Especialidad</label><input class="finput" value="ISO 9001:2015"></div>
+        <div class="form-group full"><label class="lbl">Nueva Contraseña</label><input class="finput" type="password" placeholder="Dejar vacío para no cambiar"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="cerrarSesion()">Cerrar Sesión</button>
+      <button class="btn btn-red" onclick="toast('Perfil actualizado','ok');closeModal('modal-perfil')">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST + OVERLAY -->
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+<div class="toast-container" id="toast-ct"></div>
+
+<script>
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sb-overlay').classList.toggle('active')}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-overlay').classList.remove('active')}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function toggleNotif(){document.getElementById('notif-panel').classList.toggle('show')}
+document.addEventListener('click',function(e){var p=document.getElementById('notif-panel');var b=document.getElementById('notif-btn');if(p&&p.classList.contains('show')&&!p.contains(e.target)&&!b.contains(e.target))p.classList.remove('show')});
+function cerrarSesion(){window.location.href='index.html'}
+function setFilter(el,scope){var s=scope||el.closest('.filters,.card-hd');if(s)s.querySelectorAll('.filter-tab').forEach(function(t){t.classList.remove('active')});el.classList.add('active')}
+function toast(msg,type){var c=document.getElementById('toast-ct');var t=document.createElement('div');t.className='toast-item'+(type?' toast-'+type:'');t.innerHTML='<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" style="flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'+msg;c.appendChild(t);setTimeout(function(){t.classList.add('hiding');setTimeout(function(){t.remove()},300)},2800)}
+</script>
+<main class="page active" style="display:block;padding:1.8rem 2rem 3rem;flex:1;max-width:1300px;width:100%">
+  <div class="ph">
+    <div><h1 class="ph-title">Indicadores <em>SGC</em></h1><p class="ph-sub">Tablero completo de indicadores clave de desempeño del sistema</p></div>
+    <div class="ph-actions"><span class="readonly-badge"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>Solo Lectura</span><button class="btn btn-out" onclick="toast('Exportando reporte de indicadores…','ok')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Exportar</button></div>
+  </div>
+  <div class="sg">
+    <div class="sc sc-ok"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg></div><span class="trend trend-up">↑ +3%</span></div><div class="sc-num">96%</div><div class="sc-lbl">Cumplimiento SGC</div><div class="sc-bar"><div class="sc-bar-f" style="width:96%"></div></div></div>
+    <div class="sc sc-gold"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg></div><span class="trend trend-up">↑ 89%</span></div><div class="sc-num">94%</div><div class="sc-lbl">Satisfacción Cliente</div><div class="sc-bar"><div class="sc-bar-f" style="width:94%"></div></div></div>
+    <div class="sc sc-blue"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><span class="trend trend-up">↑ 80%</span></div><div class="sc-num">82%</div><div class="sc-lbl">Eficacia de Acciones</div><div class="sc-bar"><div class="sc-bar-f" style="width:82%"></div></div></div>
+    <div class="sc sc-warn"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><span class="trend trend-n">Meta: 90%</span></div><div class="sc-num">87%</div><div class="sc-lbl">Docs. en Vigencia</div><div class="sc-bar"><div class="sc-bar-f" style="width:87%"></div></div></div>
+  </div>
+  <div class="mg">
+    <div style="display:flex;flex-direction:column;gap:1.2rem">
+      <!-- Indicadores por área -->
+      <div class="card">
+        <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div><div><div class="card-title">Indicadores por Área</div><div class="card-sub">Desempeño actual vs meta</div></div></div></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Área</th><th>Indicador</th><th>Valor Actual</th><th>Meta</th><th>Tendencia</th><th>Estado</th></tr></thead><tbody>
+          <tr><td style="font-weight:700;font-size:.8rem">Calidad</td><td style="font-size:.82rem">Cumplimiento de procedimientos</td><td><div style="display:flex;align-items:center;gap:8px"><div style="width:80px;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:96%;height:100%;background:#16A34A;border-radius:4px"></div></div><span style="font-size:.8rem;font-weight:700;color:var(--ok)">96%</span></div></td><td style="font-size:.8rem;color:var(--ash)">90%</td><td><span style="color:var(--ok);font-size:.82rem;font-weight:700">↑ +6%</span></td><td><span class="badge b-ok">Cumplido</span></td></tr>
+          <tr><td style="font-weight:700;font-size:.8rem">Producción</td><td style="font-size:.82rem">Control de calidad en proceso</td><td><div style="display:flex;align-items:center;gap:8px"><div style="width:80px;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:89%;height:100%;background:#16A34A;border-radius:4px"></div></div><span style="font-size:.8rem;font-weight:700;color:var(--ok)">89%</span></div></td><td style="font-size:.8rem;color:var(--ash)">85%</td><td><span style="color:var(--ok);font-size:.82rem;font-weight:700">↑ +4%</span></td><td><span class="badge b-ok">Cumplido</span></td></tr>
+          <tr><td style="font-weight:700;font-size:.8rem">Compras</td><td style="font-size:.82rem">Evaluación de proveedores</td><td><div style="display:flex;align-items:center;gap:8px"><div style="width:80px;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:72%;height:100%;background:#F59E0B;border-radius:4px"></div></div><span style="font-size:.8rem;font-weight:700;color:var(--warn)">72%</span></div></td><td style="font-size:.8rem;color:var(--ash)">80%</td><td><span style="color:var(--warn);font-size:.82rem;font-weight:700">↓ -3%</span></td><td><span class="badge b-warn">En riesgo</span></td></tr>
+          <tr><td style="font-weight:700;font-size:.8rem">RRHH</td><td style="font-size:.82rem">Cumplimiento de capacitaciones</td><td><div style="display:flex;align-items:center;gap:8px"><div style="width:80px;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:60%;height:100%;background:#F59E0B;border-radius:4px"></div></div><span style="font-size:.8rem;font-weight:700;color:var(--warn)">60%</span></div></td><td style="font-size:.8rem;color:var(--ash)">85%</td><td><span style="color:var(--err);font-size:.82rem;font-weight:700">↓ -5%</span></td><td><span class="badge b-err">No cumplido</span></td></tr>
+          <tr><td style="font-weight:700;font-size:.8rem">SGC</td><td style="font-size:.82rem">Eficacia acciones correctivas</td><td><div style="display:flex;align-items:center;gap:8px"><div style="width:80px;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:82%;height:100%;background:#16A34A;border-radius:4px"></div></div><span style="font-size:.8rem;font-weight:700;color:var(--ok)">82%</span></div></td><td style="font-size:.8rem;color:var(--ash)">80%</td><td><span style="color:var(--ok);font-size:.82rem;font-weight:700">↑ +2%</span></td><td><span class="badge b-ok">Cumplido</span></td></tr>
+          <tr><td style="font-weight:700;font-size:.8rem">Atención</td><td style="font-size:.82rem">Satisfacción del cliente</td><td><div style="display:flex;align-items:center;gap:8px"><div style="width:80px;height:7px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:94%;height:100%;background:#16A34A;border-radius:4px"></div></div><span style="font-size:.8rem;font-weight:700;color:var(--ok)">94%</span></div></td><td style="font-size:.8rem;color:var(--ash)">90%</td><td><span style="color:var(--ok);font-size:.82rem;font-weight:700">↑ +4%</span></td><td><span class="badge b-ok">Cumplido</span></td></tr>
+        </tbody></table></div>
+      </div>
+
+      <!-- Objetivos de calidad -->
+      <div class="card">
+        <div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg></div><div><div class="card-title">Objetivos de Calidad 2026</div></div></div></div>
+        <div style="padding:1.2rem;display:flex;flex-direction:column;gap:1rem">
+          <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.5rem"><span style="font-weight:600">Reducir quejas de clientes en 20%</span><span style="color:var(--ok);font-weight:700">85% logrado</span></div><div class="prog-wrap" style="height:10px"><div class="prog-fill" style="width:85%;background:#16A34A"></div></div><div style="font-size:.72rem;color:var(--ash);margin-top:.3rem">Quejas: 3 en Q1 2026 vs 6 en Q1 2025</div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.5rem"><span style="font-weight:600">Mantener cumplimiento documental ≥ 90%</span><span style="color:var(--ok);font-weight:700">96% logrado</span></div><div class="prog-wrap" style="height:10px"><div class="prog-fill" style="width:96%;background:#16A34A"></div></div><div style="font-size:.72rem;color:var(--ash);margin-top:.3rem">142 de 148 documentos vigentes</div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.5rem"><span style="font-weight:600">Capacitar al 100% del personal en SGC</span><span style="color:var(--warn);font-weight:700">60% logrado</span></div><div class="prog-wrap" style="height:10px"><div class="prog-fill" style="width:60%;background:#F59E0B"></div></div><div style="font-size:.72rem;color:var(--ash);margin-top:.3rem">18 de 30 colaboradores capacitados</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-r">
+      <!-- Comparativo trimestral -->
+      <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-gold"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div><div><div class="card-title">Comparativo Trimestral</div><div class="card-sub">Cumplimiento SGC</div></div></div></div>
+        <div style="padding:1.2rem">
+          <div style="display:flex;align-items:flex-end;justify-content:space-around;height:80px;margin-bottom:.8rem;gap:6px">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1"><div style="width:100%;border-radius:4px 4px 0 0;background:var(--ash-l)" style="height:70px" title="88%"></div><div style="font-size:.64rem;color:var(--ash);font-weight:600">Q2 25</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1"><div style="width:100%;border-radius:4px 4px 0 0;background:var(--gold);height:75px" title="90%"></div><div style="font-size:.64rem;color:var(--ash);font-weight:600">Q3 25</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1"><div style="width:100%;border-radius:4px 4px 0 0;background:var(--gold);height:78px" title="93%"></div><div style="font-size:.64rem;color:var(--ash);font-weight:600">Q4 25</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1"><div style="width:100%;border-radius:4px 4px 0 0;background:linear-gradient(to top,var(--red),var(--ok));height:80px;box-shadow:0 0 6px rgba(27,107,58,.25)" title="96%"></div><div style="font-size:.64rem;color:var(--ink);font-weight:700">Q1 26</div></div>
+          </div>
+          <div style="text-align:center;font-size:.73rem;color:var(--ash)">Mejor desempeño histórico: <span style="color:var(--ok);font-weight:700">96% Q1 2026</span></div>
+        </div>
+      </div>
+      <!-- NC por área -->
+      <div class="card"><div class="card-hd"><div class="card-hd-l"><div class="card-ico ico-red"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div><div><div class="card-title">NC Abiertas por Área</div></div></div></div>
+        <div style="padding:1rem">
+          <div style="margin-bottom:.9rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.35rem"><span>Calidad</span><span style="font-weight:700;color:var(--err)">3</span></div><div class="prog-wrap"><div class="prog-fill" style="width:75%;background:var(--red)"></div></div></div>
+          <div style="margin-bottom:.9rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.35rem"><span>Compras</span><span style="font-weight:700;color:var(--warn)">2</span></div><div class="prog-wrap"><div class="prog-fill" style="width:50%;background:#F59E0B"></div></div></div>
+          <div style="margin-bottom:.9rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.35rem"><span>RRHH</span><span style="font-weight:700;color:var(--warn)">2</span></div><div class="prog-wrap"><div class="prog-fill" style="width:50%;background:#F59E0B"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.35rem"><span>Producción</span><span style="font-weight:700;color:var(--ok)">0</span></div><div class="prog-wrap"><div class="prog-fill" style="width:0%;background:#16A34A"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div></body></html>

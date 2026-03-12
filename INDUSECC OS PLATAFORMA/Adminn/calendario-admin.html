@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario — Indusecc SGC Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#7B1E22;--red-b:#9B2429;--red-m:#5C1518;--red-d:#3D0E11;--red-k:#1E0608;
+  --gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#8B6914;
+  --white:#fff;--surface:#F7F5F2;--surface2:#EFECE8;
+  --ash:#9E9590;--ash-l:#C5BFB9;--ink:#0D0D0D;--ink6:rgba(13,13,13,.6);
+  --border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.12);
+  --ok:#1B6B3A;--ok-bg:#E8F5EE;--warn:#B45309;--warn-bg:#FEF3C7;
+  --err:#9B1C1C;--err-bg:#FEE2E2;--blue:#1D4ED8;--blue-bg:#EFF6FF;
+  --sw:260px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink)}
+button{cursor:pointer;font-family:inherit}
+a{text-decoration:none;color:inherit}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sw);background:var(--red-k);display:flex;flex-direction:column;z-index:200;transition:transform .3s ease}
+.sidebar::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(123,30,34,.3) 0%,transparent 50%)}
+.sidebar::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(201,168,76,.3) 30%,rgba(201,168,76,.3) 70%,transparent)}
+.sb-brand{position:relative;z-index:1;padding:1.4rem 1.4rem 1.2rem;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(201,168,76,.12)}
+.sb-mark{width:36px;height:36px;background:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.sb-mark::after{content:'';position:absolute;inset:-2px;border:1px solid rgba(201,168,76,.4)}
+.sb-name{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:var(--white);letter-spacing:-.01em;line-height:1}
+.sb-name em{color:var(--gold-l);font-style:italic;font-weight:400}
+.sb-section{position:relative;z-index:1;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.25);padding:1.2rem 1.4rem .5rem}
+.sb-nav{position:relative;z-index:1;flex:1;padding:.4rem .7rem;overflow-y:auto}
+.sb-nav::-webkit-scrollbar{width:3px}
+.sb-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+.nav-i{display:flex;align-items:center;gap:10px;padding:9px 12px;color:rgba(255,255,255,.5);border-radius:6px;margin-bottom:2px;font-size:.86rem;font-weight:500;transition:all .2s;cursor:pointer;border:none;border-left:2px solid transparent;background:none;width:100%;text-align:left}
+.nav-i svg{width:17px;height:17px;flex-shrink:0}
+.nav-i:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.05)}
+.nav-i.active{color:var(--white);background:rgba(123,30,34,.7);border-left-color:var(--gold)}
+.nav-i .nbadge{margin-left:auto;background:var(--red);color:var(--gold-l);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;min-width:20px;text-align:center}
+.nav-i.active .nbadge{background:var(--gold);color:var(--red-d)}
+.sb-footer{position:relative;z-index:1;padding:.8rem .7rem;border-top:1px solid rgba(255,255,255,.07)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;cursor:pointer;transition:background .2s}
+.sb-user:hover{background:rgba(255,255,255,.06)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--red-d);flex-shrink:0}
+.sb-uname{font-size:.8rem;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:.68rem;color:rgba(255,255,255,.4)}
+.layout{margin-left:var(--sw);min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:62px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.8rem;gap:1rem;position:sticky;top:0;z-index:100}
+.topbar-hbg{display:none;background:none;border:none;color:var(--ink);padding:6px;border-radius:6px;cursor:pointer}
+.topbar-hbg svg{width:21px;height:21px}
+.topbar-bc{display:flex;align-items:center;gap:7px;font-size:.8rem;min-width:0}
+.topbar-bc span{color:var(--ash);white-space:nowrap}
+.topbar-bc strong{color:var(--ink);font-weight:600}
+.topbar-bc svg{color:var(--ash-l);flex-shrink:0}
+.topbar-r{margin-left:auto;display:flex;align-items:center;gap:.6rem;flex-shrink:0}
+.tsearch{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);padding:7px 11px;border-radius:6px;width:210px;transition:all .2s}
+.tsearch:focus-within{background:var(--white);border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.12)}
+.tsearch svg{width:14px;height:14px;color:var(--ash);flex-shrink:0}
+.tsearch input{border:none;background:none;outline:none;font-family:'DM Sans',sans-serif;font-size:.8rem;color:var(--ink);width:100%}
+.tsearch input::placeholder{color:var(--ash-l)}
+.tbtn{width:34px;height:34px;border-radius:6px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink6);transition:all .2s;position:relative;cursor:pointer}
+.tbtn:hover{background:var(--white);color:var(--red);border-color:rgba(123,30,34,.2)}
+.tbtn svg{width:16px;height:16px}
+.tbtn .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid var(--white)}
+.page{display:none;padding:1.8rem 2rem 3rem;flex:1;max-width:1300px;width:100%}
+.page.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.8rem;flex-wrap:wrap;gap:1rem}
+.ph-title{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:900;color:var(--ink);line-height:1;letter-spacing:-.02em}
+.ph-title em{font-style:italic;font-weight:400;color:var(--red)}
+.ph-sub{font-size:.8rem;color:var(--ash);margin-top:.35rem}
+.ph-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+.btn-red{background:var(--red);color:var(--gold-l)}
+.btn-red:hover{background:var(--red-b);box-shadow:0 4px 14px rgba(123,30,34,.35);transform:translateY(-1px)}
+.btn-out{background:var(--white);color:var(--ink);border:1px solid var(--border)}
+.btn-out:hover{border-color:var(--gold);color:var(--red)}
+.btn-ghost{background:none;color:var(--ink6);border:1px solid var(--border);padding:7px 12px}
+.btn-ghost:hover{background:var(--surface);color:var(--ink)}
+.btn-gold{background:var(--gold);color:var(--red-d)}
+.btn-gold:hover{background:var(--gold-l);box-shadow:0 4px 14px rgba(201,168,76,.3)}
+.btn-sm{padding:5px 10px;font-size:.75rem}
+.card{background:var(--white);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.card-hd{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.3rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.5rem}
+.card-hd-l{display:flex;align-items:center;gap:9px}
+.card-ico{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-ico svg{width:15px;height:15px}
+.ico-gold{background:rgba(201,168,76,.1);color:var(--gold-d)}
+.ico-red{background:rgba(123,30,34,.08);color:var(--red)}
+.ico-ink{background:var(--surface);color:var(--ink6)}
+.ico-ok{background:var(--ok-bg);color:var(--ok)}
+.ico-warn{background:var(--warn-bg);color:var(--warn)}
+.ico-blue{background:var(--blue-bg);color:var(--blue)}
+.card-title{font-size:.875rem;font-weight:700;color:var(--ink)}
+.card-sub{font-size:.7rem;color:var(--ash);margin-top:1px}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.4rem}
+.sc{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1.2rem 1.3rem;position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.sc:hover{box-shadow:0 6px 20px rgba(0,0,0,.06);transform:translateY(-2px)}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc-gold::before{background:linear-gradient(to right,var(--gold-d),var(--gold-l))}
+.sc-red::before{background:linear-gradient(to right,var(--red-m),var(--red-b))}
+.sc-warn::before{background:linear-gradient(to right,#D97706,#F59E0B)}
+.sc-ok::before{background:linear-gradient(to right,#166534,#16A34A)}
+.sc-blue::before{background:linear-gradient(to right,#1D4ED8,#3B82F6)}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.9rem}
+.sc-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sc-icon svg{width:19px;height:19px}
+.sc-gold .sc-icon{background:rgba(201,168,76,.1);color:var(--gold-d)}
+.sc-red .sc-icon{background:rgba(123,30,34,.08);color:var(--red)}
+.sc-warn .sc-icon{background:var(--warn-bg);color:var(--warn)}
+.sc-ok .sc-icon{background:var(--ok-bg);color:var(--ok)}
+.sc-blue .sc-icon{background:var(--blue-bg);color:var(--blue)}
+.trend{font-size:.68rem;font-weight:700;padding:3px 7px;border-radius:4px;white-space:nowrap}
+.trend-up{background:var(--ok-bg);color:var(--ok)}
+.trend-dn{background:var(--err-bg);color:var(--err)}
+.trend-n{background:var(--surface2);color:var(--ash)}
+.sc-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--ink);line-height:1;margin-bottom:.25rem}
+.sc-lbl{font-size:.74rem;color:var(--ash);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.sc-bar{margin-top:.9rem;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.sc-bar-f{height:100%;border-radius:2px;transition:width .8s ease}
+.sc-gold .sc-bar-f{background:var(--gold)}
+.sc-red .sc-bar-f{background:var(--red)}
+.sc-warn .sc-bar-f{background:#F59E0B}
+.sc-ok .sc-bar-f{background:#16A34A}
+.sc-blue .sc-bar-f{background:#3B82F6}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-ok::before{background:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}.b-warn::before{background:var(--warn)}
+.b-err{background:var(--err-bg);color:var(--err)}.b-err::before{background:var(--err)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}.b-blue::before{background:var(--blue)}
+.b-gray{background:var(--surface2);color:var(--ash)}.b-gray::before{background:var(--ash)}
+.ibtn{width:28px;height:28px;border-radius:5px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ash);transition:all .2s}
+.ibtn:hover{background:var(--white);color:var(--red);border-color:rgba(123,30,34,.2)}
+.ibtn svg{width:13px;height:13px}
+.filters{display:flex;align-items:center;gap:.35rem;padding:.8rem 1rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.filters-r{margin-left:auto;display:flex;gap:.5rem;align-items:center}
+.filter-tab{padding:6px 13px;border-radius:20px;border:1px solid var(--border);background:none;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;color:var(--ash);cursor:pointer;transition:all .2s}
+.filter-tab:hover{color:var(--ink);border-color:var(--ash-l)}
+.filter-tab.active{background:var(--red);color:var(--gold-l);border-color:var(--red)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group.full{grid-column:1/-1}
+label.lbl{font-size:.73rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ash)}
+.finput,.fselect,.ftextarea{width:100%;padding:10px 12px;background:rgba(255,255,255,.75);border:1px solid var(--border2);font-family:'DM Sans',sans-serif;font-size:.875rem;color:var(--ink);outline:none;transition:all .25s;border-radius:5px;-webkit-appearance:none}
+.finput:focus,.fselect:focus,.ftextarea:focus{background:var(--white);border-color:var(--red);box-shadow:0 0 0 3px rgba(123,30,34,.08)}
+.fselect{cursor:pointer}
+.ftextarea{resize:vertical;min-height:90px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--white);border-radius:10px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:1.3rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--white);z-index:2}
+.modal-ttl{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:var(--ink)}
+.modal-close{width:30px;height:30px;border-radius:6px;background:var(--surface);border:none;display:flex;align-items:center;justify-content:center;color:var(--ash);transition:all .2s;cursor:pointer}
+.modal-close:hover{background:var(--err-bg);color:var(--err)}
+.modal-close svg{width:15px;height:15px}
+.modal-body{padding:1.4rem 1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.6rem;background:var(--surface)}
+.prog-wrap{background:var(--surface2);border-radius:4px;overflow:hidden;height:8px}
+.prog-fill{height:100%;border-radius:4px;transition:width .8s ease}
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-wrap:last-child{border-bottom:none}
+.toggle-label{font-size:.845rem;font-weight:500;color:var(--ink)}
+.toggle-sub{font-size:.72rem;color:var(--ash)}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--surface2);border-radius:20px;cursor:pointer;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:var(--white);border-radius:50%;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked+.toggle-slider{background:var(--red)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+.mg{display:grid;grid-template-columns:1fr 340px;gap:1.2rem}
+.col-r{display:flex;flex-direction:column;gap:1.2rem}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150}
+.sb-overlay.active{display:block}
+.fab{position:fixed;bottom:22px;right:22px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;color:var(--white);cursor:pointer;z-index:300;box-shadow:0 8px 24px rgba(201,168,76,.4);transition:transform .3s,box-shadow .3s;border:none}
+.fab:hover{transform:scale(1.08);box-shadow:0 12px 30px rgba(201,168,76,.5)}
+.fab svg{width:22px;height:22px}
+.toast-container{position:fixed;bottom:80px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast-item{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:var(--white);border-radius:8px;font-size:.82rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);min-width:220px;max-width:320px;animation:toastIn .3s ease;border-left:3px solid var(--gold);pointer-events:all}
+.toast-item.hiding{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(20px)}}
+.toast-ok{border-left-color:var(--ok)}
+.toast-err{border-left-color:var(--err)}
+.toast-warn{border-left-color:var(--warn)}
+
+/* ── PAGE TABS ── */
+.page-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:1.6rem}
+.page-tab{padding:9px 18px;font-size:.82rem;font-weight:600;color:var(--ash);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.page-tab:hover{color:var(--ink)}
+.page-tab.active{color:var(--red);border-bottom-color:var(--red)}
+
+/* ── CALENDAR SPECIFIC ── */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-header-day{font-size:.65rem;font-weight:700;color:var(--ash);padding:6px 4px;text-align:center;text-transform:uppercase;letter-spacing:.08em}
+.cal-header-day.weekend{color:var(--ash-l)}
+.cal-day{min-height:76px;border-radius:6px;padding:5px;cursor:pointer;transition:all .15s;position:relative;border:1.5px solid transparent;background:var(--white)}
+.cal-day:hover{background:var(--surface);border-color:rgba(201,168,76,.35);transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.cal-day.today{background:rgba(123,30,34,.05);border-color:var(--red)!important}
+.cal-day.selected{background:rgba(123,30,34,.09);border-color:var(--red)!important;box-shadow:0 2px 10px rgba(123,30,34,.18)}
+.cal-day.empty{background:none;border:none;cursor:default}
+.cal-day.empty:hover{background:none;border:none;transform:none;box-shadow:none}
+.cal-day.weekend-day{background:var(--surface2)}
+.cal-day-num{font-size:.8rem;font-weight:600;color:var(--ink);line-height:1;margin-bottom:3px;display:flex;align-items:center}
+.cal-day.today .cal-day-num{background:var(--red);color:var(--gold-l);width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.73rem;font-weight:700}
+.cal-day.weekend-day .cal-day-num{color:var(--ash)}
+.cal-event-dot{font-size:.59rem;font-weight:700;padding:2px 5px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;display:block}
+.cal-event-dot.ev-err{background:var(--err-bg);color:var(--err)}
+.cal-event-dot.ev-warn{background:var(--warn-bg);color:var(--warn)}
+.cal-event-dot.ev-blue{background:var(--blue-bg);color:var(--blue)}
+.cal-event-dot.ev-ok{background:var(--ok-bg);color:var(--ok)}
+.cal-event-dot.ev-gold{background:rgba(201,168,76,.15);color:var(--gold-d)}
+.cal-event-dot.ev-global{background:rgba(123,30,34,.1);color:var(--red)}
+.cal-more{font-size:.59rem;color:var(--ash);font-weight:600;margin-top:1px}
+.ev-item{display:flex;gap:12px;padding:11px 10px;border-radius:7px;margin-bottom:.45rem;cursor:pointer;transition:all .15s;border:1px solid transparent}
+.ev-item:last-child{margin-bottom:0}
+.ev-item.ev-err{background:rgba(155,28,28,.05);border-color:rgba(155,28,28,.15)}
+.ev-item.ev-err:hover{background:rgba(155,28,28,.1);border-color:rgba(155,28,28,.3)}
+.ev-item.ev-warn{background:rgba(180,83,9,.04);border-color:rgba(180,83,9,.15)}
+.ev-item.ev-warn:hover{background:rgba(180,83,9,.09);border-color:rgba(180,83,9,.3)}
+.ev-item.ev-blue{background:var(--blue-bg);border-color:rgba(29,78,216,.15)}
+.ev-item.ev-blue:hover{background:rgba(29,78,216,.1);border-color:rgba(29,78,216,.3)}
+.ev-item.ev-ok{background:var(--ok-bg);border-color:rgba(27,107,58,.15)}
+.ev-item.ev-ok:hover{background:rgba(27,107,58,.1);border-color:rgba(27,107,58,.3)}
+.ev-item.ev-gold{background:rgba(201,168,76,.07);border-color:rgba(201,168,76,.25)}
+.ev-item.ev-gold:hover{background:rgba(201,168,76,.14);border-color:rgba(201,168,76,.4)}
+.ev-item.ev-global{background:rgba(123,30,34,.05);border-color:rgba(123,30,34,.18)}
+.ev-item.ev-global:hover{background:rgba(123,30,34,.09);border-color:rgba(123,30,34,.3)}
+.ev-date-col{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:36px;padding-top:2px}
+.ev-day-num{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;line-height:1}
+.ev-day-mon{font-size:.58rem;text-transform:uppercase;font-weight:700;color:var(--ash);letter-spacing:.1em}
+.ev-bar{width:2px;border-radius:1px;flex-shrink:0;align-self:stretch;margin:2px 0}
+.ev-info{flex:1;min-width:0}
+.ev-title{font-size:.83rem;font-weight:700;color:var(--ink)}
+.ev-sub{font-size:.72rem;color:var(--ash);margin-top:2px;line-height:1.4}
+.ev-modal-header{display:flex;align-items:center;gap:14px;margin-bottom:1.3rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.ev-modal-badge{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ev-modal-badge svg{width:24px;height:24px}
+.ev-modal-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:900;color:var(--ink);line-height:1.2}
+.ev-modal-date{font-size:.78rem;color:var(--ash);margin-top:4px}
+.ev-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:1rem}
+.ev-detail-item{background:var(--surface);border-radius:7px;padding:.75rem}
+.ev-detail-item.full{grid-column:1/-1}
+.ev-detail-label{font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ash);margin-bottom:.3rem}
+.ev-detail-value{font-size:.83rem;font-weight:600;color:var(--ink)}
+
+/* ── PERMISOS ── */
+.perm-user-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;border:1px solid var(--border);background:var(--white);transition:all .2s;margin-bottom:.6rem}
+.perm-user-card:last-child{margin-bottom:0}
+.perm-user-card:hover{box-shadow:0 3px 12px rgba(0,0,0,.06);border-color:rgba(201,168,76,.25)}
+.perm-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0}
+.perm-info{flex:1;min-width:0}
+.perm-name{font-weight:600;font-size:.845rem;color:var(--ink)}
+.perm-role{font-size:.7rem;color:var(--ash);margin-top:1px}
+.perm-toggles{display:flex;gap:1.2rem;align-items:center}
+.perm-toggle-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.perm-toggle-lbl{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ash)}
+
+@media(max-width:1200px){.sg{grid-template-columns:repeat(2,1fr)}.mg{grid-template-columns:1fr}.col-r{flex-direction:row;flex-wrap:wrap}.col-r>*{flex:1;min-width:280px}}
+@media(max-width:1024px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.layout{margin-left:0}.topbar-hbg{display:flex}.tsearch{width:160px}}
+@media(max-width:768px){:root{--sw:240px}.page{padding:1.2rem 1rem 2rem}.sg{grid-template-columns:1fr 1fr;gap:.75rem}.topbar{padding:0 1rem}.tsearch{display:none}.ph{flex-direction:column;align-items:flex-start}.ph-actions{width:100%}.ph-actions .btn{flex:1;justify-content:center}.col-r{flex-direction:column}.col-r>*{min-width:unset}.form-grid{grid-template-columns:1fr}.filters-r{width:100%;margin-left:0}}
+@media(max-width:900px){.cal-day{min-height:54px;padding:3px}.cal-event-dot{display:none}.cal-day-num{font-size:.75rem}}
+@media(max-width:600px){.cal-day{min-height:42px;padding:2px}.ev-detail-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="sb-overlay" id="overlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-mark"><svg fill="none" viewBox="0 0 24 24" stroke="#E8C97A" stroke-width="1.8" width="18"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+    <span class="sb-name">Indusecc <em>SGC</em></span>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Principal</div>
+    <a class="nav-i" href="dashboard.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Panel General
+    </a>
+    <a class="nav-i" href="documentos-iso.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+      Documentos ISO <span class="nbadge">142</span>
+    </a>
+    <a class="nav-i" href="auditorias.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      Auditorías <span class="nbadge">3</span>
+    </a>
+    <a class="nav-i" href="mejora-continua.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Mejora Continua
+    </a>
+    <a class="nav-i active" href="calendario-admin.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Calendario
+    </a>
+    <div class="sb-section">Administración</div>
+    <a class="nav-i" href="usuarios-roles.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      Usuarios y Roles
+    </a>
+    <a class="nav-i" href="configuracion.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      Configuración
+    </a>
+    <a class="nav-i" href="reportes.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Reportes
+    </a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">AG</div>
+      <div style="flex:1;min-width:0">
+        <div class="sb-uname">Ana García</div>
+        <div class="sb-urole">Administrador</div>
+      </div>
+      <svg fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.3)" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+    </div>
+  </div>
+</aside>
+
+<div class="layout">
+<header class="topbar">
+  <button class="topbar-hbg" onclick="toggleSidebar()">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <div class="topbar-bc">
+    <span>Indusecc SGC</span>
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="13"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    <strong>Calendario</strong>
+  </div>
+  <div class="topbar-r">
+    <div class="tsearch">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" placeholder="Buscar evento…" oninput="searchEvents(this.value)">
+    </div>
+    <div style="position:relative">
+      <button class="tbtn" onclick="toggleNotifPanel()" id="notif-btn">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <span class="dot"></span>
+      </button>
+      <div id="notif-panel" style="display:none;position:absolute;top:42px;right:0;width:290px;background:var(--white);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.12);z-index:400;overflow:hidden">
+        <div style="padding:.8rem 1rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:700;font-size:.84rem">Notificaciones</span>
+          <span class="badge b-err" style="font-size:.6rem">2 nuevas</span>
+        </div>
+        <div style="padding:.3rem">
+          <div style="display:flex;gap:9px;padding:9px 10px;border-radius:6px;background:rgba(254,226,226,.35);margin-bottom:2px;cursor:pointer">
+            <div style="width:7px;height:7px;background:var(--err);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+            <div><div style="font-size:.78rem;font-weight:600">Auditoría Q1 — 11 días</div><div style="font-size:.7rem;color:var(--ash)">Preparar evidencias</div></div>
+          </div>
+          <div style="display:flex;gap:9px;padding:9px 10px;border-radius:6px;background:rgba(254,243,199,.35);margin-bottom:2px;cursor:pointer">
+            <div style="width:7px;height:7px;background:var(--warn);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+            <div><div style="font-size:.78rem;font-weight:600">Vence FO-CAL-012 hoy</div><div style="font-size:.7rem;color:var(--ash)">Asignado a Rosa Torres</div></div>
+          </div>
+        </div>
+        <div style="padding:.6rem 1rem;border-top:1px solid var(--border);text-align:center;cursor:pointer">
+          <span style="font-size:.74rem;color:var(--red);font-weight:600">Ver todas →</span>
+        </div>
+      </div>
+    </div>
+    <button class="tbtn">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ════════ PÁGINA CALENDARIO ════════ -->
+<div class="page active" id="page-calendario">
+  <div class="ph">
+    <div>
+      <div class="ph-title">Calendario del <em>Sistema</em></div>
+      <div class="ph-sub" id="cal-subtitle">Cargando...</div>
+    </div>
+    <div class="ph-actions">
+      <button class="btn btn-out" onclick="cambiarMes(-1)">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Anterior
+      </button>
+      <button class="btn btn-red" onclick="irHoy()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span id="btn-mes-label">Hoy</span>
+      </button>
+      <button class="btn btn-out" onclick="cambiarMes(1)">
+        Siguiente
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn btn-out" onclick="openModal('modal-add-evento')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="14"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Nuevo Evento
+      </button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="page-tabs">
+    <button class="page-tab active" onclick="switchTab('calendario',this)">📅 Calendario</button>
+    <button class="page-tab" onclick="switchTab('permisos',this)">🔐 Permisos de Gestión</button>
+  </div>
+
+  <!-- ── TAB: CALENDARIO ── -->
+  <div id="tab-calendario">
+    <div class="sg" id="cal-stats"></div>
+
+    <!-- FILTROS -->
+    <div class="card" style="margin-bottom:1.2rem">
+      <div class="filters">
+        <button class="filter-tab active" onclick="setCalFilter(this,'todos')">Todos</button>
+        <button class="filter-tab" onclick="setCalFilter(this,'ev-global')">🔴 Globales</button>
+        <button class="filter-tab" onclick="setCalFilter(this,'ev-err')">Vencimientos</button>
+        <button class="filter-tab" onclick="setCalFilter(this,'ev-warn')">Auditorías</button>
+        <button class="filter-tab" onclick="setCalFilter(this,'ev-blue')">Capacitaciones</button>
+        <button class="filter-tab" onclick="setCalFilter(this,'ev-ok')">Reuniones</button>
+        <div class="filters-r">
+          <select class="fselect" style="width:160px;padding:6px 10px;font-size:.75rem" id="filter-usuario" onchange="setUserFilter(this.value)">
+            <option value="todos">Todos los usuarios</option>
+            <option value="AG">Ana García (Admin)</option>
+            <option value="LG">Luis García</option>
+            <option value="ML">Mario López</option>
+            <option value="RT">Rosa Torres</option>
+            <option value="CP">Carlos Pérez</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="toggleView()" id="btn-view">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="13"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            Vista Lista
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mg">
+      <!-- COL IZQUIERDA -->
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <div class="card-ico ico-gold">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+              <div>
+                <div class="card-title" id="cal-card-title">Cargando...</div>
+                <div class="card-sub">Vista de todo el equipo · Haz clic en un día</div>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="irHoy()">Ir a hoy</button>
+          </div>
+          <div style="padding:1rem">
+            <div class="cal-grid" style="margin-bottom:4px">
+              <div class="cal-header-day">Lun</div>
+              <div class="cal-header-day">Mar</div>
+              <div class="cal-header-day">Mié</div>
+              <div class="cal-header-day">Jue</div>
+              <div class="cal-header-day">Vie</div>
+              <div class="cal-header-day weekend">Sáb</div>
+              <div class="cal-header-day weekend">Dom</div>
+            </div>
+            <div class="cal-grid" id="cal-days"></div>
+            <div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:5px"><div style="width:9px;height:9px;border-radius:50%;background:var(--red)"></div><span style="font-size:.7rem;color:var(--ash)">Hoy</span></div>
+              <div style="display:flex;align-items:center;gap:5px"><div style="width:9px;height:9px;border-radius:3px;background:rgba(123,30,34,.1);border:1px solid var(--red)"></div><span style="font-size:.7rem;color:var(--ash)">Global</span></div>
+              <div style="display:flex;align-items:center;gap:5px"><div style="width:9px;height:9px;border-radius:3px;background:var(--err-bg);border:1px solid var(--err)"></div><span style="font-size:.7rem;color:var(--ash)">Vencimiento</span></div>
+              <div style="display:flex;align-items:center;gap:5px"><div style="width:9px;height:9px;border-radius:3px;background:var(--warn-bg);border:1px solid var(--warn)"></div><span style="font-size:.7rem;color:var(--ash)">Auditoría</span></div>
+              <div style="display:flex;align-items:center;gap:5px"><div style="width:9px;height:9px;border-radius:3px;background:var(--blue-bg);border:1px solid var(--blue)"></div><span style="font-size:.7rem;color:var(--ash)">Capacitación</span></div>
+              <div style="display:flex;align-items:center;gap:5px"><div style="width:9px;height:9px;border-radius:3px;background:var(--ok-bg);border:1px solid var(--ok)"></div><span style="font-size:.7rem;color:var(--ash)">Reunión</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista lista (oculta por defecto) -->
+        <div class="card" id="card-lista" style="display:none">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <div class="card-ico ico-ink">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+              </div>
+              <div><div class="card-title">Todos los Eventos del Mes</div></div>
+            </div>
+          </div>
+          <div style="padding:.5rem 1rem 1rem" id="lista-eventos"></div>
+        </div>
+      </div>
+
+      <!-- COL DERECHA -->
+      <div class="col-r">
+        <!-- Día seleccionado -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <div class="card-ico ico-red">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <div>
+                <div class="card-title" id="day-events-title">Selecciona un día</div>
+                <div class="card-sub" id="day-events-sub">Haz clic en el calendario</div>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="openAddEventForDay()">+ Agregar</button>
+          </div>
+          <div style="padding:.5rem" id="day-events-list">
+            <div style="padding:2rem 1rem;text-align:center;color:var(--ash);font-size:.82rem">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2" width="36" style="display:block;margin:0 auto .7rem;opacity:.25"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              Haz clic en un día del calendario
+            </div>
+          </div>
+        </div>
+
+        <!-- Próximos eventos -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <div class="card-ico ico-warn">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              </div>
+              <div>
+                <div class="card-title">Próximos Eventos</div>
+                <div class="card-sub">Todo el equipo</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:.5rem" id="proximos-list"></div>
+        </div>
+
+        <!-- Resumen del mes -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <div class="card-ico ico-ok">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <div><div class="card-title">Resumen del Mes</div></div>
+            </div>
+          </div>
+          <div style="padding:1rem" id="resumen-mes"></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /tab-calendario -->
+
+  <!-- ── TAB: PERMISOS ── -->
+  <div id="tab-permisos" style="display:none">
+    <div class="mg" style="grid-template-columns:1fr 320px">
+      <!-- Lista de usuarios con permisos -->
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <div class="card-ico ico-red">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </div>
+              <div>
+                <div class="card-title">Permisos de Gestión de Calendario</div>
+                <div class="card-sub">Controla qué colaboradores pueden crear y editar fechas</div>
+              </div>
+            </div>
+          </div>
+          <!-- Cabecera de columnas -->
+          <div style="display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--surface)">
+            <div style="flex:1;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ash)">Usuario</div>
+            <div style="display:flex;gap:1.2rem;align-items:center">
+              <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);width:70px;text-align:center">Ver eventos</div>
+              <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);width:70px;text-align:center">Crear fechas</div>
+              <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);width:70px;text-align:center">Editar / borrar</div>
+            </div>
+          </div>
+          <div style="padding:1rem" id="perm-users-list">
+            <!-- Generado por JS -->
+          </div>
+        </div>
+
+        <!-- Acceso rápido por Área -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <div class="card-ico ico-gold">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <div>
+                <div class="card-title">Conceder permisos por Área</div>
+                <div class="card-sub">Aplica la misma configuración a todos los usuarios de un área</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:1rem">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem">
+              <div style="border:1px solid var(--border);border-radius:7px;padding:.9rem;text-align:center;cursor:pointer;transition:all .2s" onclick="concederArea('Calidad')" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+                <div style="font-size:.82rem;font-weight:700;color:var(--ink);margin-bottom:.3rem">Calidad</div>
+                <div style="font-size:.68rem;color:var(--ash);margin-bottom:.6rem">3 usuarios</div>
+                <button class="btn btn-out" style="padding:4px 10px;font-size:.7rem;width:100%">Conceder acceso</button>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:7px;padding:.9rem;text-align:center;cursor:pointer;transition:all .2s" onclick="concederArea('Producción')" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+                <div style="font-size:.82rem;font-weight:700;color:var(--ink);margin-bottom:.3rem">Producción</div>
+                <div style="font-size:.68rem;color:var(--ash);margin-bottom:.6rem">4 usuarios</div>
+                <button class="btn btn-out" style="padding:4px 10px;font-size:.7rem;width:100%">Conceder acceso</button>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:7px;padding:.9rem;text-align:center;cursor:pointer;transition:all .2s" onclick="concederArea('RRHH')" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+                <div style="font-size:.82rem;font-weight:700;color:var(--ink);margin-bottom:.3rem">RRHH</div>
+                <div style="font-size:.68rem;color:var(--ash);margin-bottom:.6rem">2 usuarios</div>
+                <button class="btn btn-out" style="padding:4px 10px;font-size:.7rem;width:100%">Conceder acceso</button>
+              </div>
+            </div>
+            <div style="margin-top:.8rem;padding:.85rem;background:var(--surface);border-radius:7px;font-size:.78rem;color:var(--ash);line-height:1.6">
+              <strong style="color:var(--ink)">ℹ️ Nota:</strong> El permiso de <em>Crear fechas</em> permite al colaborador agregar eventos visibles solo para sí mismo. El permiso de <em>Editar / borrar</em> permite gestionar también los eventos asignados por el administrador.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna derecha: resumen y logs -->
+      <div class="col-r">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <div class="card-ico ico-ok">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <div><div class="card-title">Resumen de Accesos</div></div>
+            </div>
+          </div>
+          <div style="padding:1rem" id="perm-summary">
+            <!-- generado por JS -->
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <div class="card-ico ico-ink">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              </div>
+              <div><div class="card-title">Historial de Cambios</div><div class="card-sub">Últimas modificaciones de permisos</div></div>
+            </div>
+          </div>
+          <div style="padding:.5rem">
+            <div style="display:flex;gap:10px;padding:9px 10px;border-radius:6px" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'">
+              <div style="width:7px;height:7px;background:var(--ok);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+              <div><div style="font-size:.78rem;font-weight:600">Rosa Torres — Crear fechas habilitado</div><div style="font-size:.7rem;color:var(--ash)">Hoy, 09:15 · por Admin</div></div>
+            </div>
+            <div style="display:flex;gap:10px;padding:9px 10px;border-radius:6px" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'">
+              <div style="width:7px;height:7px;background:var(--ok);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+              <div><div style="font-size:.78rem;font-weight:600">Mario López — Crear fechas habilitado</div><div style="font-size:.7rem;color:var(--ash)">Ayer, 16:40 · por Admin</div></div>
+            </div>
+            <div style="display:flex;gap:10px;padding:9px 10px;border-radius:6px" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'">
+              <div style="width:7px;height:7px;background:var(--err);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+              <div><div style="font-size:.78rem;font-weight:600">Carlos Pérez — Acceso revocado</div><div style="font-size:.7rem;color:var(--ash)">02 Mar 2026 · por Admin</div></div>
+            </div>
+            <div style="display:flex;gap:10px;padding:9px 10px;border-radius:6px" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'">
+              <div style="width:7px;height:7px;background:var(--ok);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+              <div><div style="font-size:.78rem;font-weight:600">Luis García — Editar habilitado</div><div style="font-size:.7rem;color:var(--ash)">01 Mar 2026 · por Admin</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /tab-permisos -->
+</div><!-- /page-calendario -->
+</div><!-- /layout -->
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ══ Modal: Agregar Evento (Admin) ══ -->
+<div class="modal-bg" id="modal-add-evento" onclick="closeModal(event,'modal-add-evento')">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-ttl">Nuevo Evento</span>
+      <button class="modal-close" onclick="closeModal(null,'modal-add-evento')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <!-- Banner Global -->
+      <div style="background:linear-gradient(135deg,rgba(123,30,34,.06),rgba(123,30,34,.02));border:1px solid rgba(123,30,34,.15);border-radius:7px;padding:.85rem 1rem;margin-bottom:1.1rem;display:flex;align-items:center;gap:10px">
+        <svg fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="2" width="18"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"/></svg>
+        <div style="flex:1">
+          <div style="font-size:.8rem;font-weight:600;color:var(--red)">Evento Global</div>
+          <div style="font-size:.7rem;color:var(--ash)">Los eventos globales son visibles para todos los colaboradores</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="add-global" checked><span class="toggle-slider"></span></label>
+      </div>
+      <div class="form-grid">
+        <div class="form-group full"><label class="lbl">Título del Evento *</label><input class="finput" id="add-titulo" placeholder="Ej: Auditoría Q2…"></div>
+        <div class="form-group"><label class="lbl">Fecha *</label><input class="finput" type="date" id="add-fecha"></div>
+        <div class="form-group"><label class="lbl">Hora</label><input class="finput" type="time" id="add-hora" value="09:00"></div>
+        <div class="form-group"><label class="lbl">Tipo de Evento</label>
+          <select class="fselect" id="add-tipo">
+            <option value="ev-global">🔴 Evento Global SGC</option>
+            <option value="ev-warn">⚠️ Auditoría</option>
+            <option value="ev-blue">📚 Capacitación</option>
+            <option value="ev-err">⚡ Vencimiento</option>
+            <option value="ev-ok">👥 Reunión</option>
+            <option value="ev-gold">⭐ Recordatorio</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="lbl">Asignar a</label>
+          <select class="fselect" id="add-asignado">
+            <option value="Todos">Todos los colaboradores</option>
+            <option value="RT">Rosa Torres</option>
+            <option value="ML">Mario López</option>
+            <option value="LG">Luis García</option>
+            <option value="CP">Carlos Pérez</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="lbl">Lugar / Sala</label><input class="finput" id="add-lugar" placeholder="Ej: Sala Juntas A…"></div>
+        <div class="form-group"><label class="lbl">Documento relacionado</label><input class="finput" id="add-doc" placeholder="Ej: PR-CAL-001…"></div>
+        <div class="form-group full"><label class="lbl">Descripción</label><textarea class="ftextarea" id="add-desc" placeholder="Detalles adicionales…" style="min-height:70px"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal(null,'modal-add-evento')">Cancelar</button>
+      <button class="btn btn-red btn-sm" onclick="guardarEvento()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="13"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        Guardar Evento
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Modal: Detalle del Evento ══ -->
+<div class="modal-bg" id="modal-evento" onclick="closeModal(event,'modal-evento')">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-ttl" id="mev-title">Detalle del Evento</span>
+      <button class="modal-close" onclick="closeModal(null,'modal-evento')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="mev-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" id="mev-btn-del" style="display:none;color:var(--err);border-color:rgba(155,28,28,.2)" onclick="eliminarEventoActual()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="13"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        Eliminar
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal(null,'modal-evento')">Cerrar</button>
+      <button class="btn btn-red btn-sm" onclick="closeModal(null,'modal-evento')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<button class="fab" onclick="openModal('modal-add-evento')" title="Nuevo Evento">
+  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="22"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+</button>
+
+<script>
+// ══════════════════════════════════════════════════
+// DATOS: USUARIOS Y PERMISOS
+// ══════════════════════════════════════════════════
+var USUARIOS = [
+  { id:'LG', nombre:'Luis García',   rol:'Auditor',            area:'Calidad',    color:'linear-gradient(135deg,#1D4ED8,#3B82F6)', tc:'#fff' },
+  { id:'ML', nombre:'Mario López',   rol:'Gestor de Docs.',    area:'Calidad',    color:'linear-gradient(135deg,var(--gold-d),var(--gold))', tc:'var(--red-d)' },
+  { id:'RT', nombre:'Rosa Torres',   rol:'Colaborador',        area:'Producción', color:'linear-gradient(135deg,#065F46,#10B981)', tc:'#fff' },
+  { id:'CP', nombre:'Carlos Pérez',  rol:'Colaborador',        area:'Compras',    color:'var(--surface2)', tc:'var(--ash)' },
+];
+
+// Permisos: ver, crear, editar
+var PERMISOS = {
+  'LG': { ver:true,  crear:true,  editar:true  },
+  'ML': { ver:true,  crear:true,  editar:false },
+  'RT': { ver:true,  crear:true,  editar:false },
+  'CP': { ver:true,  crear:false, editar:false },
+};
+
+// ══════════════════════════════════════════════════
+// DATOS: EVENTOS BASE
+// ══════════════════════════════════════════════════
+var EVENTOS_BASE = [
+  { id:1,  year:2026, month:3, day:7,  tipo:'ev-err',    titulo:'Vence: FO-CAL-012', sub:'Actualización pendiente · Calidad', hora:'', lugar:'Área Calidad', resp:'RT', doc:'FO-CAL-012', desc:'El formato FO-CAL-012 v.03 vence este día. Debe actualizarse a v.04.', asignado:'RT' },
+  { id:2,  year:2026, month:3, day:6,  tipo:'ev-gold',   titulo:'Recordatorio: Preparar docs auditoría', sub:'Antes de la auditoría interna Q1', hora:'', lugar:'', resp:'Todos', doc:'', desc:'Preparar carpeta de evidencias para la auditoría del 15 de marzo.', asignado:'Todos' },
+  { id:3,  year:2026, month:3, day:15, tipo:'ev-warn',   titulo:'Auditoría Interna Q1', sub:'Calidad & Producción', hora:'09:00', lugar:'Sala de Juntas', resp:'LG', doc:'', desc:'Auditoría interna del primer trimestre. Revisar todos los registros.', asignado:'Todos' },
+  { id:4,  year:2026, month:3, day:20, tipo:'ev-blue',   titulo:'Capacitación ISO 9001 Mód. 3', sub:'Evaluación del Desempeño', hora:'10:00', lugar:'Sala Capacitación A', resp:'RRHH', doc:'', desc:'Módulo 3 del programa de formación ISO 9001:2015.', asignado:'Todos' },
+  { id:5,  year:2026, month:3, day:22, tipo:'ev-ok',     titulo:'Revisión por la Dirección Q1', sub:'Resultados SGC primer trimestre', hora:'10:00', lugar:'Sala Ejecutiva', resp:'Dirección', doc:'', desc:'Reunión de revisión por la dirección para analizar resultados Q1.', asignado:'Todos' },
+  { id:6,  year:2026, month:3, day:25, tipo:'ev-global', titulo:'🔴 Cierre de registros mensuales', sub:'Entrega de indicadores a calidad', hora:'17:00', lugar:'', resp:'AG', doc:'', desc:'Todos los colaboradores deben entregar sus registros del mes a Calidad antes de las 17:00.', asignado:'Todos' },
+  { id:7,  year:2026, month:4, day:5,  tipo:'ev-blue',   titulo:'Capacitación: Gestión de NC', sub:'No Conformidades y Acciones Correctivas', hora:'09:00', lugar:'Sala Capacitación B', resp:'RRHH', doc:'', desc:'Capacitación sobre Gestión de NC. Asistencia obligatoria.', asignado:'Todos' },
+  { id:8,  year:2026, month:4, day:15, tipo:'ev-warn',   titulo:'Auditoría de Seguimiento', sub:'Verificación acciones correctivas Q1', hora:'09:00', lugar:'Sala de Juntas', resp:'LG', doc:'', desc:'Auditoría de seguimiento para verificar el cierre de acciones correctivas.', asignado:'Todos' },
+  { id:9,  year:2026, month:4, day:30, tipo:'ev-err',    titulo:'Vence: PR-PRD-005', sub:'Revisión procedimiento producción', hora:'', lugar:'Área Producción', resp:'RT', doc:'PR-PRD-005', desc:'El procedimiento PR-PRD-005 debe ser revisado y actualizado.', asignado:'RT' },
+  { id:10, year:2026, month:5, day:20, tipo:'ev-blue',   titulo:'Capacitación ISO 9001 Mód. 4', sub:'Mejora Continua', hora:'10:00', lugar:'Sala Capacitación A', resp:'RRHH', doc:'', desc:'Módulo 4 final. Al terminar se entrega certificado.', asignado:'Todos' },
+  { id:11, year:2026, month:6, day:12, tipo:'ev-warn',   titulo:'Auditoría Interna Q2', sub:'Revisión semestral del SGC', hora:'09:00', lugar:'Sala de Juntas', resp:'LG', doc:'', desc:'Segunda auditoría interna del año.', asignado:'Todos' },
+];
+
+var customEvents = [];
+var nextCustomId = 200;
+var STORAGE_KEY = 'indusecc_admin_cal_v1';
+
+function cargarEventosGuardados() {
+  try {
+    var d = localStorage.getItem(STORAGE_KEY);
+    if (d) { var p = JSON.parse(d); customEvents = p.events||[]; nextCustomId = p.nextId||200; }
+  } catch(e) {}
+}
+function guardarEventosLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({events:customEvents,nextId:nextCustomId})); } catch(e) {}
+}
+function todosLosEventos() { return EVENTOS_BASE.concat(customEvents); }
+
+// ══════════════════════════════════════════════════
+// ESTADO GLOBAL
+// ══════════════════════════════════════════════════
+var today    = new Date();
+var curYear  = today.getFullYear();
+var curMonth = today.getMonth()+1;
+var selectedDay = null;
+var calFilter   = 'todos';
+var userFilter  = 'todos';
+var viewMode    = 'calendar';
+var eventoActivoId = null;
+
+var MESES       = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var MESES_CORTO = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+var TIPO_COLOR = {
+  'ev-err'   :{ bar:'var(--err)',    num:'var(--err)',    ico:'ico-red'  },
+  'ev-warn'  :{ bar:'var(--warn)',   num:'var(--warn)',   ico:'ico-warn' },
+  'ev-blue'  :{ bar:'var(--blue)',   num:'var(--blue)',   ico:'ico-blue' },
+  'ev-ok'    :{ bar:'var(--ok)',     num:'var(--ok)',     ico:'ico-ok'   },
+  'ev-gold'  :{ bar:'var(--gold-d)', num:'var(--gold-d)', ico:'ico-gold' },
+  'ev-global':{ bar:'var(--red)',    num:'var(--red)',    ico:'ico-red'  },
+};
+var TIPO_LABEL = { 'ev-err':'Vencimiento','ev-warn':'Auditoría','ev-blue':'Capacitación','ev-ok':'Reunión','ev-gold':'Recordatorio','ev-global':'Global SGC' };
+
+// ══════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════
+function render() {
+  actualizarCabecera();
+  renderStats();
+  renderCalendario();
+  renderProximos();
+  renderResumen();
+  if (viewMode==='list') renderLista();
+  if (selectedDay!==null) renderEventosDia(selectedDay);
+}
+
+function actualizarCabecera() {
+  var nm = MESES[curMonth-1]+' '+curYear;
+  document.getElementById('btn-mes-label').textContent  = MESES_CORTO[curMonth-1]+' '+curYear;
+  document.getElementById('cal-card-title').textContent = nm;
+  document.getElementById('cal-subtitle').textContent   = 'Todos los eventos del SGC · '+nm;
+}
+
+function eventosFiltered() {
+  return todosLosEventos().filter(function(e){
+    var tipoOk = calFilter==='todos' || e.tipo===calFilter;
+    var userOk = userFilter==='todos' || e.asignado===userFilter || e.asignado==='Todos';
+    return tipoOk && userOk;
+  });
+}
+
+function eventosDelMes() {
+  return eventosFiltered().filter(function(e){ return e.year===curYear && e.month===curMonth; });
+}
+
+function construirMapaEventos() {
+  var mapa = {};
+  eventosFiltered().forEach(function(e){
+    if (e.year===curYear && e.month===curMonth) {
+      if (!mapa[e.day]) mapa[e.day]=[];
+      mapa[e.day].push(e);
+    }
+  });
+  return mapa;
+}
+
+function renderStats() {
+  var evs = eventosDelMes();
+  var c = {total:0,'ev-err':0,'ev-warn':0,'ev-blue':0,'ev-global':0};
+  evs.forEach(function(e){ c.total++; if(c[e.tipo]!==undefined) c[e.tipo]++; });
+  var max = Math.max(c.total,1);
+  document.getElementById('cal-stats').innerHTML =
+    mkStat('sc-blue','M4 6h16M4 10h16M4 14h16M4 18h16',c.total,'Total del Mes',Math.round(c.total/max*100))+
+    mkStat('sc-red','M12 8v4m0 4h.01',c['ev-err'],'Vencimientos',Math.round(c['ev-err']/max*100))+
+    mkStat('sc-warn','M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',c['ev-warn'],'Auditorías',Math.round(c['ev-warn']/max*100))+
+    mkStat('sc-gold','M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064',c['ev-global'],'Globales',Math.round(c['ev-global']/max*100));
+}
+
+function mkStat(cls,path,num,lbl,pct){
+  return '<div class="sc '+cls+'"><div class="sc-top"><div class="sc-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="'+path+'"/></svg></div></div>'+
+    '<div class="sc-num">'+num+'</div><div class="sc-lbl">'+lbl+'</div>'+
+    '<div class="sc-bar"><div class="sc-bar-f" style="width:'+pct+'%"></div></div></div>';
+}
+
+function renderCalendario() {
+  var pd    = new Date(curYear,curMonth-1,1).getDay();
+  var off   = pd===0?6:pd-1;
+  var dias  = new Date(curYear,curMonth,0).getDate();
+  var mapa  = construirMapaEventos();
+  var html  = '';
+  for (var i=0;i<off;i++) html+='<div class="cal-day empty"></div>';
+  for (var d=1;d<=dias;d++){
+    var esHoy  = curYear===today.getFullYear()&&curMonth===today.getMonth()+1&&d===today.getDate();
+    var esSel  = selectedDay===d;
+    var dow    = new Date(curYear,curMonth-1,d).getDay();
+    var esFS   = dow===0||dow===6;
+    var cls    = 'cal-day'+(esHoy?' today':'')+(esSel?' selected':'')+(esFS?' weekend-day':'');
+    var evs    = mapa[d]||[];
+    var nHtml  = '<div class="cal-day-num">'+d+'</div>';
+    var eHtml  = '';
+    for (var k=0;k<Math.min(evs.length,2);k++)
+      eHtml+='<div class="cal-event-dot '+evs[k].tipo+'">'+evs[k].titulo+'</div>';
+    if (evs.length>2) eHtml+='<div class="cal-more">+'+(evs.length-2)+' más</div>';
+    html+='<div class="'+cls+'" onclick="seleccionarDia('+d+')" title="'+d+' de '+MESES[curMonth-1]+'">'+nHtml+eHtml+'</div>';
+  }
+  var total=off+dias, resto=total%7;
+  if(resto>0) for(var j=0;j<(7-resto);j++) html+='<div class="cal-day empty"></div>';
+  document.getElementById('cal-days').innerHTML=html;
+}
+
+function seleccionarDia(d){
+  selectedDay=d;
+  var mm=String(curMonth).padStart(2,'0'), dd=String(d).padStart(2,'0');
+  var el=document.getElementById('add-fecha'); if(el) el.value=curYear+'-'+mm+'-'+dd;
+  renderCalendario();
+  renderEventosDia(d);
+}
+
+function renderEventosDia(d){
+  var evs=(construirMapaEventos()[d]||[]);
+  document.getElementById('day-events-title').textContent=d+' de '+MESES[curMonth-1]+' '+curYear;
+  document.getElementById('day-events-sub').textContent=evs.length+(evs.length===1?' evento':' eventos');
+  if(evs.length===0){
+    document.getElementById('day-events-list').innerHTML='<div style="padding:1.5rem;text-align:center;color:var(--ash);font-size:.8rem">Sin eventos este día.<br><button class="btn btn-ghost btn-sm" style="margin-top:.7rem" onclick="openAddEventForDay()">+ Agregar evento</button></div>';
+    return;
+  }
+  document.getElementById('day-events-list').innerHTML='<div style="padding:.4rem">'+evs.map(mkEvItem).join('')+'</div>';
+}
+
+function mkEvItem(ev){
+  var c=TIPO_COLOR[ev.tipo]||{bar:'var(--ash)',num:'var(--ash)'};
+  var usr=ev.asignado&&ev.asignado!=='Todos'?'<div class="ev-sub">👤 '+ev.asignado+(ev.asignado==='AG'?'  Admin':'')+'</div>':'';
+  return '<div class="ev-item '+ev.tipo+'" onclick="abrirDetalleEvento('+ev.id+')">'+
+    '<div class="ev-date-col"><div class="ev-day-num" style="color:'+c.num+'">'+ev.day+'</div><div class="ev-day-mon">'+MESES_CORTO[ev.month-1]+'</div></div>'+
+    '<div class="ev-bar" style="background:'+c.bar+'"></div>'+
+    '<div class="ev-info"><div class="ev-title">'+ev.titulo+'</div><div class="ev-sub">'+(ev.hora?ev.hora+' · ':'')+ev.sub+'</div>'+
+    (ev.lugar?'<div class="ev-sub">📍 '+ev.lugar+'</div>':'')+usr+'</div></div>';
+}
+
+function renderProximos(){
+  var ahora=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  var prox=todosLosEventos().filter(function(e){
+    return new Date(e.year,e.month-1,e.day)>=ahora&&(calFilter==='todos'||e.tipo===calFilter)&&(userFilter==='todos'||e.asignado===userFilter||e.asignado==='Todos');
+  }).sort(function(a,b){return new Date(a.year,a.month-1,a.day)-new Date(b.year,b.month-1,b.day);}).slice(0,5);
+  if(!prox.length){document.getElementById('proximos-list').innerHTML='<div style="padding:1.2rem;text-align:center;color:var(--ash);font-size:.8rem">Sin eventos próximos</div>';return;}
+  document.getElementById('proximos-list').innerHTML='<div style="padding:.4rem">'+prox.map(function(ev){
+    var c=TIPO_COLOR[ev.tipo]||{bar:'var(--ash)',num:'var(--ash)'};
+    var diff=Math.round((new Date(ev.year,ev.month-1,ev.day)-ahora)/86400000);
+    var badge=diff===0?'<span class="badge b-err" style="font-size:.58rem">Hoy</span>':diff===1?'<span class="badge b-warn" style="font-size:.58rem">Mañana</span>':'<span class="badge b-gray" style="font-size:.58rem">'+diff+' días</span>';
+    return '<div class="ev-item '+ev.tipo+'" onclick="abrirDetalleEvento('+ev.id+')">'+
+      '<div class="ev-date-col"><div class="ev-day-num" style="color:'+c.num+'">'+ev.day+'</div><div class="ev-day-mon">'+MESES_CORTO[ev.month-1]+'</div></div>'+
+      '<div class="ev-bar" style="background:'+c.bar+'"></div>'+
+      '<div class="ev-info"><div class="ev-title">'+ev.titulo+'</div>'+badge+'</div></div>';
+  }).join('')+'</div>';
+}
+
+function renderResumen(){
+  var evs=eventosDelMes();
+  var cnt={'ev-err':0,'ev-warn':0,'ev-blue':0,'ev-ok':0,'ev-gold':0,'ev-global':0};
+  evs.forEach(function(e){if(cnt[e.tipo]!==undefined)cnt[e.tipo]++;});
+  var filas=[['ev-global','Globales'],['ev-err','Vencimientos'],['ev-warn','Auditorías'],['ev-blue','Capacitaciones'],['ev-ok','Reuniones'],['ev-gold','Recordatorios']];
+  var html='<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">';
+  filas.forEach(function(f){
+    var c=TIPO_COLOR[f[0]]||{num:'var(--ash)'};
+    html+='<div style="background:var(--surface);border-radius:7px;padding:.75rem;text-align:center;cursor:pointer;transition:background .15s" onclick="filtrarPorTipo(\''+f[0]+'\')" onmouseover="this.style.background=\'var(--surface2)\'" onmouseout="this.style.background=\'var(--surface)\'">'+
+      '<div style="font-family:\'Playfair Display\',serif;font-size:1.35rem;font-weight:900;color:'+c.num+'">'+cnt[f[0]]+'</div>'+
+      '<div style="font-size:.67rem;color:var(--ash);margin-top:2px">'+f[1]+'</div></div>';
+  });
+  html+='</div>';
+  document.getElementById('resumen-mes').innerHTML=html;
+}
+
+function renderLista(){
+  var evs=eventosDelMes().sort(function(a,b){return a.day-b.day;});
+  if(!evs.length){document.getElementById('lista-eventos').innerHTML='<div style="padding:1.5rem;text-align:center;color:var(--ash);font-size:.82rem">No hay eventos con el filtro seleccionado</div>';return;}
+  document.getElementById('lista-eventos').innerHTML=evs.map(function(ev){
+    var c=TIPO_COLOR[ev.tipo]||{bar:'var(--ash)',num:'var(--ash)'};
+    return '<div class="ev-item '+ev.tipo+'" onclick="abrirDetalleEvento('+ev.id+')">'+
+      '<div class="ev-date-col"><div class="ev-day-num" style="color:'+c.num+'">'+ev.day+'</div><div class="ev-day-mon">'+MESES_CORTO[curMonth-1]+'</div></div>'+
+      '<div class="ev-bar" style="background:'+c.bar+'"></div>'+
+      '<div class="ev-info"><div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap"><div class="ev-title">'+ev.titulo+'</div>'+
+      '<span class="badge b-gray" style="font-size:.58rem">'+TIPO_LABEL[ev.tipo]+'</span>'+
+      (ev.asignado&&ev.asignado!=='Todos'?'<span class="badge b-blue" style="font-size:.58rem">'+ev.asignado+'</span>':'')+'</div>'+
+      '<div class="ev-sub">'+(ev.hora?ev.hora+' · ':'')+ev.sub+'</div>'+
+      (ev.lugar?'<div class="ev-sub">📍 '+ev.lugar+'</div>':'')+'</div></div>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════
+// DETALLE EVENTO
+// ══════════════════════════════════════════════════
+function abrirDetalleEvento(id){
+  var ev=todosLosEventos().find(function(e){return e.id===id;});
+  if(!ev)return;
+  eventoActivoId=id;
+  var c=TIPO_COLOR[ev.tipo]||{num:'var(--ash)',ico:'ico-ink'};
+  var fechaStr=ev.day+' de '+MESES[ev.month-1]+' '+ev.year;
+  var esCustom=customEvents.some(function(e){return e.id===id;});
+  document.getElementById('mev-title').textContent=ev.titulo;
+  var detalles=[
+    ['Fecha',fechaStr],['Tipo',TIPO_LABEL[ev.tipo]||ev.tipo],
+    ['Hora',ev.hora||'Sin hora'],['Lugar',ev.lugar||'—'],
+    ['Asignado a',ev.asignado==='Todos'?'Todos los colaboradores':ev.asignado||'—'],
+    ['Responsable',ev.resp||'—'],
+  ];
+  if(ev.doc)detalles.push(['Documento',ev.doc]);
+  var gridHtml=detalles.map(function(r){return '<div class="ev-detail-item"><div class="ev-detail-label">'+r[0]+'</div><div class="ev-detail-value">'+r[1]+'</div></div>';}).join('');
+  var ICONO={'ev-err':'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/></svg>','ev-warn':'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>','ev-blue':'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/></svg>','ev-ok':'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857"/></svg>','ev-gold':'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>','ev-global':'<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064"/></svg>'};
+  document.getElementById('mev-body').innerHTML=
+    '<div class="ev-modal-header"><div class="ev-modal-badge '+c.ico+'">'+(ICONO[ev.tipo]||'')+'</div>'+
+    '<div><div class="ev-modal-title">'+ev.titulo+'</div><div class="ev-modal-date">'+fechaStr+(ev.hora?' · '+ev.hora:'')+'</div></div></div>'+
+    (ev.desc?'<div style="background:var(--surface);border-radius:8px;padding:1rem;margin-bottom:1.1rem;font-size:.83rem;color:var(--ink6);line-height:1.65">'+ev.desc+'</div>':'')+
+    '<div class="ev-detail-grid">'+gridHtml+'</div>'+
+    (ev.doc?'<div style="background:var(--blue-bg);border:1px solid rgba(29,78,216,.15);border-radius:7px;padding:.9rem;font-size:.79rem;color:var(--blue)">📄 <strong>Documento:</strong> '+ev.doc+'</div>':'');
+  document.getElementById('mev-btn-del').style.display=esCustom?'inline-flex':'none';
+  openModal('modal-evento');
+}
+
+// ══════════════════════════════════════════════════
+// GUARDAR EVENTO
+// ══════════════════════════════════════════════════
+function openAddEventForDay(){
+  if(selectedDay!==null){
+    var mm=String(curMonth).padStart(2,'0'),dd=String(selectedDay).padStart(2,'0');
+    var el=document.getElementById('add-fecha');if(el)el.value=curYear+'-'+mm+'-'+dd;
+  }
+  openModal('modal-add-evento');
+}
+
+function guardarEvento(){
+  var titulo=document.getElementById('add-titulo').value.trim();
+  var fecha=document.getElementById('add-fecha').value;
+  var hora=document.getElementById('add-hora').value;
+  var tipo=document.getElementById('add-tipo').value;
+  var lugar=document.getElementById('add-lugar').value.trim();
+  var desc=document.getElementById('add-desc').value.trim();
+  var asignado=document.getElementById('add-asignado').value;
+  var doc=document.getElementById('add-doc').value.trim();
+  var esGlobal=document.getElementById('add-global').checked;
+  if(!titulo){toast('Escribe un título para el evento','warn');return;}
+  if(!fecha){toast('Selecciona una fecha','warn');return;}
+  var p=fecha.split('-');
+  var nuevoEv={id:nextCustomId++,year:parseInt(p[0]),month:parseInt(p[1]),day:parseInt(p[2]),
+    tipo:esGlobal?'ev-global':tipo,titulo:titulo,sub:lugar||'SGC',hora:hora,
+    lugar:lugar,resp:'AG',doc:doc,desc:desc,asignado:asignado};
+  customEvents.push(nuevoEv);
+  guardarEventosLocal();
+  curYear=nuevoEv.year;curMonth=nuevoEv.month;selectedDay=nuevoEv.day;
+  closeModal(null,'modal-add-evento');
+  limpiarFormulario();
+  render();
+  toast('✓ Evento guardado: '+titulo,'ok');
+}
+
+function limpiarFormulario(){
+  ['add-titulo','add-lugar','add-desc','add-doc'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  var h=document.getElementById('add-hora');if(h)h.value='09:00';
+}
+
+function eliminarEventoActual(){
+  customEvents=customEvents.filter(function(e){return e.id!==eventoActivoId;});
+  guardarEventosLocal();eventoActivoId=null;closeModal(null,'modal-evento');render();toast('Evento eliminado','n');
+}
+
+// ══════════════════════════════════════════════════
+// PERMISOS
+// ══════════════════════════════════════════════════
+function renderPermisos(){
+  var html='';
+  USUARIOS.forEach(function(u){
+    var p=PERMISOS[u.id]||{ver:false,crear:false,editar:false};
+    html+='<div class="perm-user-card">'+
+      '<div class="perm-av" style="background:'+u.color+';color:'+u.tc+'">'+u.id+'</div>'+
+      '<div class="perm-info"><div class="perm-name">'+u.nombre+'</div><div class="perm-role">'+u.rol+' · '+u.area+'</div></div>'+
+      '<div class="perm-toggles">'+
+        mkPermToggle(u.id,'ver',p.ver,'Ver')+
+        mkPermToggle(u.id,'crear',p.crear,'Crear')+
+        mkPermToggle(u.id,'editar',p.editar,'Editar')+
+      '</div></div>';
+  });
+  document.getElementById('perm-users-list').innerHTML=html;
+  renderPermSummary();
+}
+
+function mkPermToggle(uid,tipo,checked,lbl){
+  return '<div class="perm-toggle-item">'+
+    '<label class="toggle"><input type="checkbox"'+(checked?' checked':'')+' onchange="togglePerm(\''+uid+'\',\''+tipo+'\',this.checked)"><span class="toggle-slider"></span></label>'+
+    '<div class="perm-toggle-lbl">'+lbl+'</div></div>';
+}
+
+function togglePerm(uid,tipo,val){
+  if(!PERMISOS[uid])PERMISOS[uid]={ver:false,crear:false,editar:false};
+  // Lógica de dependencia: editar requiere crear, crear requiere ver
+  if(tipo==='editar'&&val) PERMISOS[uid].crear=true,PERMISOS[uid].ver=true;
+  if(tipo==='crear'&&val)  PERMISOS[uid].ver=true;
+  if(tipo==='ver'&&!val)   PERMISOS[uid].crear=false,PERMISOS[uid].editar=false;
+  if(tipo==='crear'&&!val) PERMISOS[uid].editar=false;
+  PERMISOS[uid][tipo]=val;
+  var u=USUARIOS.find(function(u){return u.id===uid;});
+  var accion=val?'habilitado':'deshabilitado';
+  toast((u?u.nombre:uid)+' — '+tipo+' '+accion,'ok');
+  renderPermisos();
+}
+
+function renderPermSummary(){
+  var conVer=0,conCrear=0,conEditar=0;
+  USUARIOS.forEach(function(u){var p=PERMISOS[u.id]||{};if(p.ver)conVer++;if(p.crear)conCrear++;if(p.editar)conEditar++;});
+  document.getElementById('perm-summary').innerHTML=
+    '<div style="display:flex;flex-direction:column;gap:.6rem">'+
+    mkPermRow('Ver eventos','Pueden ver el calendario del sistema',conVer,USUARIOS.length,'var(--blue)')+
+    mkPermRow('Crear fechas','Pueden agregar sus propios eventos',conCrear,USUARIOS.length,'var(--ok)')+
+    mkPermRow('Editar / borrar','Pueden modificar eventos asignados',conEditar,USUARIOS.length,'var(--gold-d)')+
+    '</div>';
+}
+
+function mkPermRow(tit,sub,n,total,color){
+  var pct=Math.round(n/Math.max(total,1)*100);
+  return '<div style="background:var(--surface);border-radius:7px;padding:.85rem">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">'+
+    '<div><div style="font-size:.82rem;font-weight:600;color:var(--ink)">'+tit+'</div>'+
+    '<div style="font-size:.7rem;color:var(--ash)">'+sub+'</div></div>'+
+    '<div style="font-family:\'Playfair Display\',serif;font-size:1.1rem;font-weight:900;color:'+color+'">'+n+'/'+total+'</div></div>'+
+    '<div class="prog-wrap" style="height:5px"><div class="prog-fill" style="width:'+pct+'%;background:'+color+'"></div></div></div>';
+}
+
+function concederArea(area){
+  USUARIOS.forEach(function(u){if(u.area===area){if(!PERMISOS[u.id])PERMISOS[u.id]={ver:true,crear:false,editar:false};PERMISOS[u.id].ver=true;PERMISOS[u.id].crear=true;}});
+  renderPermisos();
+  toast('Permiso "Crear fechas" concedido al área de '+area,'ok');
+}
+
+// ══════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════
+function switchTab(tab,btn){
+  document.querySelectorAll('.page-tab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.getElementById('tab-calendario').style.display=tab==='calendario'?'block':'none';
+  document.getElementById('tab-permisos').style.display=tab==='permisos'?'block':'none';
+  if(tab==='permisos') renderPermisos();
+}
+
+// ══════════════════════════════════════════════════
+// NAVEGACIÓN / FILTROS
+// ══════════════════════════════════════════════════
+function cambiarMes(d){
+  curMonth+=d;if(curMonth>12){curMonth=1;curYear++;}if(curMonth<1){curMonth=12;curYear--;}
+  selectedDay=null;render();
+}
+function irHoy(){
+  curYear=today.getFullYear();curMonth=today.getMonth()+1;selectedDay=today.getDate();
+  var mm=String(curMonth).padStart(2,'0'),dd=String(selectedDay).padStart(2,'0');
+  var el=document.getElementById('add-fecha');if(el)el.value=curYear+'-'+mm+'-'+dd;
+  render();
+}
+function setCalFilter(btn,f){
+  document.querySelectorAll('.filter-tab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');calFilter=f;render();
+}
+function setUserFilter(v){userFilter=v;render();}
+function filtrarPorTipo(tipo){calFilter=tipo;render();}
+function toggleView(){
+  viewMode=viewMode==='calendar'?'list':'calendar';
+  var btn=document.getElementById('btn-view'),lc=document.getElementById('card-lista');
+  if(viewMode==='list'){btn.innerHTML='<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="13"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Vista Cuadrícula';lc.style.display='block';renderLista();}
+  else{btn.innerHTML='<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="13"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg> Vista Lista';lc.style.display='none';}
+}
+function searchEvents(q){
+  if(!q){render();return;}
+  q=q.toLowerCase();
+  var evs=todosLosEventos().filter(function(e){return e.titulo.toLowerCase().includes(q)||(e.sub||'').toLowerCase().includes(q)||(e.desc||'').toLowerCase().includes(q);});
+  document.getElementById('day-events-title').textContent='Búsqueda: "'+q+'"';
+  document.getElementById('day-events-sub').textContent=evs.length+' resultado(s)';
+  if(!evs.length){document.getElementById('day-events-list').innerHTML='<div style="padding:1.2rem;text-align:center;color:var(--ash);font-size:.8rem">Sin resultados para "'+q+'"</div>';return;}
+  document.getElementById('day-events-list').innerHTML='<div style="padding:.4rem">'+evs.map(mkEvItem).join('')+'</div>';
+}
+
+// ══════════════════════════════════════════════════
+// UI UTILS
+// ══════════════════════════════════════════════════
+function toast(msg,type){
+  var c=document.getElementById('toast-container'),t=document.createElement('div');
+  t.className='toast-item'+(type==='ok'?' toast-ok':type==='err'?' toast-err':type==='warn'?' toast-warn':'');
+  t.textContent=msg;c.appendChild(t);
+  setTimeout(function(){t.classList.add('hiding');setTimeout(function(){t.remove();},300);},3200);
+}
+function openModal(id){var m=document.getElementById(id);if(m)m.classList.add('open');}
+function closeModal(e,id){if(!e||e.target===document.getElementById(id)){var m=document.getElementById(id);if(m)m.classList.remove('open');}}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('active');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('active');}
+function toggleNotifPanel(){var p=document.getElementById('notif-panel');p.style.display=p.style.display==='none'?'block':'none';}
+document.addEventListener('click',function(e){var p=document.getElementById('notif-panel'),btn=document.getElementById('notif-btn');if(p&&btn&&!p.contains(e.target)&&!btn.contains(e.target))p.style.display='none';});
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowLeft')cambiarMes(-1);
+  if(e.key==='ArrowRight')cambiarMes(1);
+  if(e.key==='t'||e.key==='T')irHoy();
+  if(e.key==='n'||e.key==='N')openModal('modal-add-evento');
+  if(e.key==='Escape')document.querySelectorAll('.modal-bg.open').forEach(function(m){m.classList.remove('open');});
+});
+
+window.addEventListener('DOMContentLoaded',function(){cargarEventosGuardados();irHoy();});
+</script>
+</body>
+</html>
